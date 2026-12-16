@@ -166,7 +166,7 @@ function intro() {
   drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
   panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>For the Love of Zeus</h1>
     <p class="lead">Welcome to the show! I’m your host, Zeus, King of the Gods, here with my little sister Zazu. Fifteen questions plus two bonus rounds. Let’s find out how well you <em>really</em> know me.</p>
-    <p class="note">Heads up: every question takes a toll. I start out young and brown, and I get a little grayer each round.</p>
+    <p class="note">Heads up: with every question, you’ll see me grow. I start out young and brown, and I get a little grayer each round.</p>
     <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
     <button class="big" id="go">Start the show 🎤</button>
     <p class="keys">Hosting on a TV? Press A–D (or 1–4) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
