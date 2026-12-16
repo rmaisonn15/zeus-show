@@ -19,48 +19,48 @@ const QUESTIONS = [
   { cat: 'Bonus: In One Word', bonus: true, q: 'Which word best describes Zeus?', a: ['Sophisticated', 'Fancy', 'Royalty', 'Regal'], c: 3 },
 ];
 // Funny reactions: a random one from each pool, plus a line about that question
-const CHEERS = [
-  'Correct! Zeus is tap dancing with his happy feet.',
-  'Ding ding ding! Somebody gets a Dentastix.',
-  'Correct! Zeus has added you to the will.',
-  'Yes! Zeus would let you sleep on the bed next to a parent.',
-  'Nailed it. Zeus gives this answer two paws up.',
+const CHEERS = [ // Zeus, your host, reacting to a right answer
+  'Correct! Cue the happy feet. I’m tap dancing over here.',
+  'Ding ding ding! Somebody give this person a Dentastix.',
+  'Correct! I’m adding you to my will.',
+  'Yes! You may now sleep on the bed next to a parent.',
+  'Nailed it. Two paws up from your host.',
   'Correct! Even Grandpa Bala is impressed, and he’s seen it all.',
-  'Look at you! Zeus approves, and he approves of almost no one.',
+  'Look at you! I approve, and I approve of almost no one.',
   'Correct! Zazu is jealous of how smart you are.',
-  'Right answer! Zeus will not be biting you today.',
-  'Correct! Sakura is doing a little victory dance at the podium.',
+  'Right answer! I will not be biting you today.',
+  'Correct! The studio audience goes wild. (It’s just Zazu. She’s going wild.)',
 ];
-const JEERS = [
-  'Oof. Zeus is giving you the dramatic side-eye and huff.',
-  'Nope! Zeus has added you to the list with Chester and Charlie.',
-  'Wrong! Zeus is pretending he doesn’t know you.',
+const JEERS = [ // Zeus, your host, reacting to a wrong answer
+  'Oof. You’re getting the dramatic side-eye and huff.',
+  'Nope! I’m adding you to the list with Chester and Charlie.',
+  'Wrong! I’m pretending I don’t know you.',
   'Incorrect. Somewhere, a Dentastix just lost its crunch.',
-  'Nope. Zeus is framing Zazu for that answer.',
+  'Nope. I’m framing Zazu for that answer.',
   'Wrong! Even the Raggedy Ass Ex would have known that one.',
-  'Bzzt! Zeus is going back to napping in complete silence.',
+  'Bzzt! I’m going back to napping in complete silence.',
   'Not it! Zazu is laughing at you in toy poodle.',
-  'Wrong! Zeus just went a little grayer, and that one’s on you.',
+  'Wrong! I just went a little grayer, and that one’s on you.',
   'Incorrect. Grandpa Bala is shaking his head slowly.',
 ];
-const QUIPS = [ // same order as QUESTIONS
-  ['Nickel was just his rookie name. Kings get upgrades.', 'His name was Nickel. Pay attention, it’s worth at least five cents.'],
+const QUIPS = [ // same order as QUESTIONS: [after a right answer, after a wrong answer]
+  ['Nickel was just my rookie name. Kings get upgrades.', 'It was Nickel. Pay attention, it’s worth at least five cents.'],
   ['Uncle Terry, the people’s champion.', 'It’s Uncle Terry. And for the record, nobody knows Uncle Orvil.'],
   ['Dentastix: fresh breath, zero regrets.', 'It’s Dentastix. The McDonald’s Fries of Doom are a cheat day, not a lifestyle.'],
-  ['A ferocious grizzly bear in a poodle costume.', 'A ferocious grizzly bear. The curls are just a disguise.'],
-  ['Grandma is the one person nobody bites. Zeus knows who pays for the treats.', 'Grandma has never been bitten. Grandma is protected by law.'],
+  ['That’s me: a ferocious grizzly bear in a poodle costume.', 'A ferocious grizzly bear. The curls are just my disguise.'],
+  ['Grandma is the one person I never bite. I know who buys the Dentastix.', 'I have never bitten Grandma. Grandma is protected by law.'],
   ['Evie! She doesn’t even know it, but now everybody does.', 'It’s Evie. Shh, don’t tell her. She still doesn’t know.'],
-  ['Complete silence. Not a peep. Not a doorbell. Not a Zazu.', 'He’s napping in complete silence. Taking out the trash is beneath a god.'],
-  ['The Dominican blowout: bouncy, glossy, iconic.', 'It’s the Dominican blowout. A fade? On these curls? Never.'],
-  ['Lil Zuzu? Never heard of her.', 'Lil Zuzu is made up. Zootie, Papo and Zutakins are his real government names.'],
-  ['Come at his mom and you will meet the god of thunder.', 'His real enemy is anyone who comes at his mom. The bike guys get a pass.'],
-  ['Right next to a parent, snoring like he pays the mortgage.', 'On the bed next to a parent. The balcony is for daytime tanning only.'],
-  ['Tap, tap, tap. You will look at him now.', 'It’s the happy-feet tap dance. Nobody resists the tap dance.'],
-  ['Zeus Deuce! Grandpa Bala would be proud.', 'Grandpa Bala calls him Zeus Deuce. Write it down.'],
-  ['The Grandma game is undefeated and so is Zeus.', 'It’s the Grandma game. The escape plan is just a side hustle.'],
-  ['One look and your heart belongs to Zeus. Sorry, it’s the law.', 'He captures your heart instantly. Grandma control is a close second.'],
+  ['Complete silence. Not a peep. Not a doorbell. Not a Zazu.', 'Napping in complete silence. Taking out the trash is beneath a god.'],
+  ['The Dominican blowout: bouncy, glossy, iconic. Like me.', 'It’s the Dominican blowout. A fade? On these curls? Never.'],
+  ['Lil Zuzu? Never heard of her.', 'Lil Zuzu is made up. Zootie, Papo and Zutakins are my real government names.'],
+  ['Come at my mom and you will meet the god of thunder.', 'My real enemy is anyone who comes at my mom. The bike guys get a pass.'],
+  ['Right next to a parent, snoring like I pay the mortgage.', 'On the bed next to a parent. The balcony is for daytime tanning only.'],
+  ['Tap, tap, tap. You will look at me now.', 'It’s the happy-feet tap dance. Nobody resists the tap dance.'],
+  ['Zeus Deuce! Grandpa Bala would be proud.', 'Grandpa Bala calls me Zeus Deuce. Write it down.'],
+  ['The Grandma game is undefeated, and so am I.', 'It’s the Grandma game. The escape plan is just a side hustle.'],
+  ['One look and your heart belongs to me. Sorry, it’s the law.', 'I capture your heart instantly. Grandma control is a close second.'],
   ['February 10, a national holiday in this house.', 'February 10. Mark your calendar, there will be cake.'],
-  ['Regal. Obviously. Look at that posture.', 'The answer is regal. Fancy is for amateurs.'],
+  ['Regal. Obviously. Look at this posture.', 'The answer is regal. Fancy is for amateurs.'],
 ];
 let lastLine = '';
 const pickLine = list => { let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (t === lastLine && list.length > 1); lastLine = t; return t; };
@@ -69,9 +69,9 @@ const MAIN = QUESTIONS.filter(q => !q.bonus).length, BONUS = QUESTIONS.length - 
 const RANKS = [
   [17, 'Certified Zeus Scholar', 'Perfect score! You may now approach the throne.'],
   [13, 'Inner Circle', 'You clearly have bed-next-to-a-parent privileges.'],
-  [10, 'Trusted Treat Dispenser', 'Zeus approves. Mostly. Bring Dentastix.'],
-  [6, 'Casual Fan', 'You know the dog. The dog is still deciding about you.'],
-  [0, 'Potential Bite Victim', 'Zeus is side-eyeing you. Study up and try again.'],
+  [10, 'Trusted Treat Dispenser', 'I approve. Mostly. Bring Dentastix.'],
+  [6, 'Casual Fan', 'You know me a little. I’m still deciding about you.'],
+  [0, 'Potential Bite Victim', 'I’m side-eyeing you. Study up and try again.'],
 ];
 
 const SUPABASE_URL = 'https://qhgdkbkngfmurjkhemor.supabase.co';
@@ -143,12 +143,15 @@ function drawStage(gray, opts = {}) {
     <path d="M0 0 H130 Q 110 200 150 420 Q 70 440 0 430Z" fill="url(#curt)"/><path d="M800 0 H670 Q 690 200 650 420 Q 730 440 800 430Z" fill="url(#curt)"/>
     <path d="M0 0 H800 V60 Q 700 90 600 60 Q 500 90 400 60 Q 300 90 200 60 Q 100 90 0 60Z" fill="url(#curt)"/>
     <rect x="40" y="18" width="720" height="34" rx="17" fill="#3b1f12" opacity=".55"/>${bulbs}
-    <g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-70" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#fff">SAKURA</text><text y="-44" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="17" fill="#ffd23f">aka Mom</text></g>
+    <g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text><text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">MOM</text></g>
     ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}
     ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
     ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
     <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
-    <text x="468" y="280" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#ffd23f" stroke="#21123a" stroke-width="4" paint-order="stroke">Zeus</text>
+    <text x="468" y="256" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="14" fill="#fff" letter-spacing="1" stroke="#21123a" stroke-width="3" paint-order="stroke">YOUR HOST</text>
+    <text x="468" y="282" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#ffd23f" stroke="#21123a" stroke-width="4" paint-order="stroke">Zeus</text>
+    <g><path d="M512 470 v-76" stroke="#2a2a2a" stroke-width="4"/><path d="M498 470 h28" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/><path d="M512 396 L 503 380" stroke="#2a2a2a" stroke-width="3.5"/>
+      <g transform="translate(500 372) rotate(-35)"><rect x="-6" y="-4" width="12" height="20" rx="4" fill="url(#goldG)" stroke="${O}" stroke-width="1.5"/><ellipse cx="0" cy="-6" rx="9" ry="9" fill="#bdbdbd" stroke="${O}" stroke-width="1.5"/><path d="M-6 -9 h12 M-7 -5 h14 M-6 -1 h12" stroke="#7a7a7a" stroke-width="1"/></g></g>
     ${mood === 'happy' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
     ${burst ? `<g transform="translate(620 150) rotate(8) scale(.85)"><g class="pop"><polygon points="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, r = k % 2 ? 46 : 70; return `${(Math.cos(a) * r * 1.6).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ')}" fill="${burstColor}" stroke="${O}" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="32" fill="#fff" stroke="${O}" stroke-width="4" paint-order="stroke">${burst}</text></g></g>` : ''}
   </svg>
@@ -162,8 +165,8 @@ function intro() {
   timerSecs = +(store.get('zeusTimer') || 0);
   drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
   panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>For the Love of Zeus</h1>
-    <p class="lead">Hosted by Sakura (aka Mom), with special guest Zazu, Zeus’s little sister. Fifteen questions plus two bonus rounds. How well do you <em>really</em> know the King of the Gods?</p>
-    <p class="note">Heads up: every question takes a toll. Zeus starts out young and brown, and he gets a little grayer each round.</p>
+    <p class="lead">Welcome to the show! I’m your host, Zeus, King of the Gods, here with my little sister Zazu. Fifteen questions plus two bonus rounds. Let’s find out how well you <em>really</em> know me.</p>
+    <p class="note">Heads up: every question takes a toll. I start out young and brown, and I get a little grayer each round.</p>
     <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
     <button class="big" id="go">Start the show 🎤</button>
     <p class="keys">Hosting on a TV? Press A–D (or 1–4) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
@@ -216,7 +219,7 @@ function pick(k) {
   const look = { outfit: outfitFor(i), dogShades: shadesFor(i) };
   drawStage(grayFor(i + 1), right ? { ...look, burst: 'CORRECT!', burstColor: '#06d6a0', sakuraPose: 'cheer' } : { ...look, burst: timedOut ? 'TIME!' : 'NOPE!', burstColor: '#ff4d6d', sakuraPose: i >= 4 && i < 8 ? 'hip' : 'stand' });
   const last = i === QUESTIONS.length - 1;
-  document.getElementById('after').innerHTML = `<p class="verdict ${right ? 'yes' : 'no'}">${timedOut ? 'Time’s up! Zeus got bored and wandered off to nap.' : esc(pickLine(right ? CHEERS : JEERS))}</p>
+  document.getElementById('after').innerHTML = `<p class="verdict ${right ? 'yes' : 'no'}">${timedOut ? 'Time’s up! I got bored and wandered off to nap.' : esc(pickLine(right ? CHEERS : JEERS))}</p>
     ${right ? '' : `<p class="answer">The answer was <b>${LETTERS[Q.c]}) ${esc(Q.a[Q.c])}</b>.</p>`}
     <p class="quip">🐾 ${esc(QUIPS[i][right ? 0 : 1])}</p>
     <button class="big" id="next">${last ? 'See your results 🏆' : 'Next question ➜'}</button>`;
@@ -237,7 +240,7 @@ function finale() {
   drawStage(1, { outfit: 'black', crown: true, dogShades: true, carpet: true, burst: `${score}/${QUESTIONS.length}`, burstColor: '#7b5cff', sakuraPose: 'cheer' });
   panel.innerHTML = `<p class="kicker">Final results</p><h1>${score} out of ${QUESTIONS.length}</h1>
     <p class="rank">👑 ${esc(title)}</p><p class="lead">${esc(line)}</p>
-    <p class="note">Seventeen questions later, Zeus is officially a silver fox. Distinguished. Dignified. Still terrified of the vacuum.</p>
+    <p class="note">Seventeen questions later, I’m officially a silver fox. Distinguished. Dignified. Still terrified of the vacuum.</p>
     <div class="board"><h3>🏆 Leaderboard</h3>
       <form id="scoreForm"><label for="pname">Put your name on the board</label><div class="row"><input id="pname" maxlength="30" placeholder="Your name" required autocomplete="nickname"><button type="submit" class="small">Post my score</button></div><p id="postStatus" role="status"></p></form>
       <ol id="leaders"><li class="muted">Loading the leaderboard…</li></ol></div>
@@ -297,7 +300,7 @@ function tribute() {
   muteButton();
   Sound.lullaby(); Sound.chime(10.6);
   panel.innerHTML = `<div class="memorial">
-      <p class="kicker">Thank you for playing</p>
+      <p class="host-signoff">“That’s our show. Thanks for playing with me, Mom.”<span>— Zeus, your host</span></p>
       <h1 class="mem-title">${esc(TRIBUTE.title)}</h1>
       ${TRIBUTE.dates ? `<p class="mem-dates">${esc(TRIBUTE.dates)}</p>` : ''}
       <p class="mem-sub">${esc(TRIBUTE.subtitle)}</p>
@@ -362,7 +365,7 @@ async function postScore(e) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/zeus_show_scores?select=id`, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ name, score }) });
     if (!r.ok) throw new Error(r.status);
     const [row] = await r.json();
-    st.textContent = 'You’re on the board! Zeus is mildly impressed.'; f.querySelector('input').disabled = true;
+    st.textContent = 'You’re on the board! I’m mildly impressed.'; f.querySelector('input').disabled = true;
     loadLeaders(row && row.id);
   } catch { st.textContent = 'Couldn’t post your score here. It works on the real website.'; f.querySelector('button').disabled = false; }
 }

@@ -1,6 +1,6 @@
 # For the Love of Zeus
 
-A 10-question game show about Zeus the party poodle. Hosted by Sakura (aka Mom), who changes outfits every four questions (FAMU gear, then business suit, then a black satin gown with shades), with Zeus’s little sister Zazu on stage. The dogs wear shades for questions 9, 10 and Bonus 1. Zeus starts out brown and turns grayer after every question (15 questions plus 2 bonus rounds) until he's a full silver fox at the finale. Works on phones, and on a TV with the keyboard (A–D or 1–4 to answer, Enter for the next question).
+A 10-question game show about Zeus the party poodle. Hosted by Zeus himself. Mom (Sakura) is the contestant and changes outfits every four questions (FAMU gear, then business suit, then a black satin gown with shades), with Zeus’s little sister Zazu on stage. The dogs wear shades for questions 9, 10 and Bonus 1. Zeus starts out brown and turns grayer after every question (15 questions plus 2 bonus rounds) until he's a full silver fox at the finale. Works on phones, and on a TV with the keyboard (A–D or 1–4 to answer, Enter for the next question).
 
 - `index.html`: the page
 - `game.js`: the questions, answers and scoring. Edit the `QUESTIONS` list to change them.
