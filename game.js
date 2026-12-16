@@ -4,9 +4,9 @@ const QUESTIONS = [
   { cat: 'Favorite Uncle', q: 'Who is Zeus’s favorite uncle?', a: ['Uncle Luke', 'Uncle Terry', 'Uncle Sam', 'Uncle Orvil… (never mind, we do not know that man)'], c: 1 },
   { cat: 'Favorite Treat', q: 'If Zeus could only eat one snack for the rest of his life, what is his absolute favorite treat?', a: ['McDonald’s Fries of Doom', 'Whatever Zazu is eating at that exact moment', 'Dentastix', 'Uncle David’s brisket'], c: 2 },
   { cat: 'Spirit Animal', q: 'Which animal was Zeus most often compared to?', a: ['An intimidating lion', 'An angry bull', 'A ferocious grizzly bear', 'A vicious snake'], c: 2 },
-  { cat: 'Bite Victims', q: 'Zeus has been known to hand out a few love nips — who on this list is NOT one of his bite victims?', a: ['Auntie Cher', 'Uncle Swizz', 'Your Raggedy Ass Ex… Not Me, The Other One', 'Grandma'], c: 3 },
+  { cat: 'Bite Victims', q: 'Zeus has been known to hand out a few love nips — who on this list is NOT one of his bite victims?', a: ['Auntie Cher', 'Uncle Swizz', 'Mommy’s Raggedy Ass Ex… Not the Last One, the One Before', 'Grandma'], c: 3 },
   { cat: 'Favorite Cousin', q: 'Who is Zeus’s favorite cousin?', a: ['One of Uncle Sean’s 7 kids', 'Scooby Doo', 'Evie (she doesn’t even know it)', 'Brielle and Aria'], c: 2 },
-  { cat: 'Favorite Activity', q: 'When Zeus is ready to unwind, what is his all-time favorite activity?', a: ['Napping in complete silence', 'Taking out the trash, because he is such a hard worker', 'Drafting his revenge plan against Chester and Charlie', 'Completing variance reports'], c: 0 },
+  { cat: 'Favorite Activity', q: 'When Zeus is ready to unwind, what is his all-time favorite activity?', a: ['Napping in complete silence', 'Taking out the trash, because he is such a hard worker', 'Drafting his revenge plan against Mr. Darcy and Heathcliff', 'Completing variance reports'], c: 0 },
   { cat: 'Famous Haircut', q: 'What is the name of Zeus’s famous haircut?', a: ['The Dominican blowout', 'A fade', 'A mohawk', 'A zero'], c: 0 },
   { cat: 'Nicknames', q: 'A legend has many titles — which of the following is NOT one of Zeus’s real nicknames?', a: ['Zootie', 'Lil Zuzu', 'Papo', 'Zutakins'], c: 1 },
   { cat: 'Mortal Enemy', q: 'Zeus acts sweet, until this arch-nemesis enters the picture:', a: ['Zazu, the second she gets near his bowl', 'White men on bikes or scooters (no fault there)', 'Anyone who attempts to come at his mom', 'Heathcliff, Mr. Darcy, and Atticus'], c: 2 },
@@ -33,7 +33,7 @@ const CHEERS = [ // Zeus, your host, reacting to a right answer
 ];
 const JEERS = [ // Zeus, your host, reacting to a wrong answer
   'Oof. You’re getting the dramatic side-eye and huff.',
-  'Nope! I’m adding you to the list with Chester and Charlie.',
+  'Nope! I’m adding you to the list with Mr. Darcy and Heathcliff.',
   'Wrong! I’m pretending I don’t know you.',
   'Incorrect. Somewhere, a Dentastix just lost its crunch.',
   'Nope. I’m framing Zazu for that answer.',
