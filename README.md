@@ -1,0 +1,14 @@
+# The Zeus Show
+
+A 10-question game show about Zeus the party poodle. Hosted by Sakura (aka Mom), who changes outfits every four questions (FAMU gear, then business suit, then a black satin gown with shades), with Zeus’s little sister Zazu on stage. The dogs wear shades for questions 9, 10 and Bonus 1. Zeus starts out brown and turns grayer after every question (10 questions plus 2 bonus rounds) until he's a full silver fox at the finale. Works on phones, and on a TV with the keyboard (A–D or 1–4 to answer, Enter for the next question).
+
+- `index.html`: the page
+- `game.js`: the questions, answers and scoring. Edit the `QUESTIONS` list to change them.
+- `art.js`: the cartoon drawings of Zeus and Sakura, in SVG code
+- `game.css`: layout and animation
+
+Extras: sound effects (made in the browser; 🔊 button to mute), an optional 15- or 20-second countdown timer, a drumroll before the final score, a red-carpet finale with Zeus crowned, a "Share my score" button, and a high-score leaderboard.
+
+The leaderboard stores names and scores in Supabase (`zeus_show_scores` table, Atlas project). Visitors can only read and add scores. It works once the site is on a real web address.
+
+Static site: deploy on Vercel with no build step.

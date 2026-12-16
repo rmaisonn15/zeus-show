@@ -1,0 +1,284 @@
+/* The Zeus Show — a 10-question game show. Zeus grays a little with every question. */
+const QUESTIONS = [
+  { cat: 'Original Name', q: 'What was Zeus’s original name before he officially became the King of the Gods?', a: ['Sir Fluffington the Third', 'Nickel', 'Little Brisket (Uncle David’s suggestion)', 'Zazu Senior'], c: 1 },
+  { cat: 'Favorite Treat', q: 'If Zeus could only eat one snack for the rest of his life, what is his absolute favorite treat?', a: ['McDonald’s Fries of Death', 'Whatever Zazu is eating at that exact moment', 'Dentastix', 'Kale chips (he’s watching his figure)'], c: 2 },
+  { cat: 'Bite Victims', q: 'Zeus has been known to hand out a few love nips — who on this list is NOT one of his bite victims?', a: ['Auntie Cher', 'Uncle Swizz', 'Your Raggedy Ass Ex… Not Me, The Other One', 'Grandma'], c: 3 },
+  { cat: 'Favorite Activity', q: 'When Zeus is ready to unwind, what is his all-time favorite activity?', a: ['Napping in complete silence', 'Taking out the trash, because he is such a hard worker', 'Drafting his revenge plan against Chester and Charlie', 'Completing variance reports'], c: 0 },
+  { cat: 'Nicknames', q: 'A legend has many titles — which of the following is NOT one of Zeus’s real nicknames?', a: ['Zootie', 'Lil Zuzu', 'Papo', 'Zutakins'], c: 1 },
+  { cat: 'Mortal Enemy', q: 'Zeus acts sweet, until this arch-nemesis enters the picture:', a: ['Zazu, the second she gets near his bowl', 'White men on bikes or scooters (no fault there)', 'Anyone who attempts to come at his mom', 'Heathcliff, Mr. Darcy, and Atticus'], c: 2 },
+  { cat: 'Favorite Sleeping Spot', q: 'When it’s finally time to recharge, where are you most likely to find Zeus fast asleep?', a: ['In Zazu’s tiny bed, with Zazu evicted', 'On the bed next to a parent', 'Sunbathing on the balcony', 'On top of a pile of clean laundry'], c: 1 },
+  { cat: 'Signature Move', q: 'What is Zeus’s go-to move when he wants your undivided attention right now?', a: ['The dramatic side-eye and huff', 'Sending Zazu in as a decoy', 'Sitting completely still and staring into your soul', 'Tap dancing with his happy feet'], c: 3 },
+  { cat: 'Most Annoying Habit', q: 'Even the King of the Gods has a habit that tests everyone’s patience — what is the most annoying thing about Zeus?', a: ['Barking at the doorbell on TV', 'Devising an escape plan to get around the gate and framing Zazu for it', 'Playing the Grandma game', 'Tattling on Zazu for things he did'], c: 2 },
+  { cat: 'Signature Superpower', q: 'What can Zeus do that no one else can?', a: ['Capture your heart instantly', 'Get his grandma to do what he wants', 'The earthquake', 'Bark in three different octaves'], c: 0 },
+  { cat: 'Bonus: Grandpa Bala', bonus: true, q: 'Grandpa Bala has his very own name for his grandpup. What does Grandpa Bala call him?', a: ['Big Z', 'Sir Barks-a-Lot', 'Zeus Deuce', 'Zeusy Goosey'], c: 2 },
+  { cat: 'Bonus: In One Word', bonus: true, q: 'Which word best describes Zeus?', a: ['Sophisticated', 'Fancy', 'Royalty', 'Regal'], c: 3 },
+];
+// Funny reactions: a random one from each pool, plus a line about that question
+const CHEERS = [
+  'Correct! Zeus is tap dancing with his happy feet.',
+  'Ding ding ding! Somebody gets a Dentastix.',
+  'Correct! Zeus has added you to the will.',
+  'Yes! Zeus would let you sleep on the bed next to a parent.',
+  'Nailed it. Zeus gives this answer two paws up.',
+  'Correct! Even Grandpa Bala is impressed, and he’s seen it all.',
+  'Look at you! Zeus approves, and he approves of almost no one.',
+  'Correct! Zazu is jealous of how smart you are.',
+  'Right answer! Zeus will not be biting you today.',
+  'Correct! Sakura is doing a little victory dance at the podium.',
+];
+const JEERS = [
+  'Oof. Zeus is giving you the dramatic side-eye and huff.',
+  'Nope! Zeus has added you to the list with Chester and Charlie.',
+  'Wrong! Zeus is pretending he doesn’t know you.',
+  'Incorrect. Somewhere, a Dentastix just lost its crunch.',
+  'Nope. Zeus is framing Zazu for that answer.',
+  'Wrong! Even the Raggedy Ass Ex would have known that one.',
+  'Bzzt! Zeus is going back to napping in complete silence.',
+  'Not it! Zazu is laughing at you in toy poodle.',
+  'Wrong! Zeus just went a little grayer, and that one’s on you.',
+  'Incorrect. Grandpa Bala is shaking his head slowly.',
+];
+const QUIPS = [
+  ['Nickel was just his rookie name. Kings get upgrades.', 'His name was Nickel. Pay attention, it’s worth at least five cents.'],
+  ['Dentastix: fresh breath, zero regrets.', 'It’s Dentastix. The McDonald’s Fries of Death are a cheat day, not a lifestyle.'],
+  ['Grandma is the one person nobody bites. Zeus knows who pays for the treats.', 'Grandma has never been bitten. Grandma is protected by law.'],
+  ['Complete silence. Not a peep. Not a doorbell. Not a Zazu.', 'He’s napping in complete silence. Taking out the trash is beneath a god.'],
+  ['Lil Zuzu? Never heard of her.', 'Lil Zuzu is made up. Zootie, Papo and Zutakins are his real government names.'],
+  ['Come at his mom and you will meet the god of thunder.', 'His real enemy is anyone who comes at his mom. The bike guys get a pass.'],
+  ['Right next to a parent, snoring like he pays the mortgage.', 'On the bed next to a parent. The balcony is for daytime tanning only.'],
+  ['Tap, tap, tap. You will look at him now.', 'It’s the happy-feet tap dance. Nobody resists the tap dance.'],
+  ['The Grandma game is undefeated and so is Zeus.', 'It’s the Grandma game. The escape plan is just a side hustle.'],
+  ['One look and your heart belongs to Zeus. Sorry, it’s the law.', 'He captures your heart instantly. Grandma control is a close second.'],
+  ['Zeus Deuce! Grandpa Bala would be proud.', 'Grandpa Bala calls him Zeus Deuce. Write it down.'],
+  ['Regal. Obviously. Look at that posture.', 'The answer is regal. Fancy is for amateurs.'],
+];
+let lastLine = '';
+const pickLine = list => { let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (t === lastLine && list.length > 1); lastLine = t; return t; };
+const LETTERS = ['A', 'B', 'C', 'D'];
+const RANKS = [
+  [12, 'Certified Zeus Scholar', 'Perfect score! You may now approach the throne.'],
+  [9, 'Inner Circle', 'You clearly have bed-next-to-a-parent privileges.'],
+  [7, 'Trusted Treat Dispenser', 'Zeus approves. Mostly. Bring Dentastix.'],
+  [4, 'Casual Fan', 'You know the dog. The dog is still deciding about you.'],
+  [0, 'Potential Bite Victim', 'Zeus is side-eyeing you. Study up and try again.'],
+];
+
+const SUPABASE_URL = 'https://qhgdkbkngfmurjkhemor.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZ2RrYmtuZ2ZtdXJqa2hlbW9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTg0MTMsImV4cCI6MjExMjU5NDQxM30.S-wM9OQL-ru85R_3RBy4X4YG_spYeYT4Ip8ySM_GsWw'; // public key: can only read and add leaderboard scores
+
+const stage = document.getElementById('stage');
+const panel = document.getElementById('panel');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let i = 0, score = 0, answered = false, mood = 'idle', timerSecs = 0, timerId = null;
+
+const outfitFor = n => n < 4 ? 'famu' : n < 8 ? 'corporate' : 'black';
+const shadesFor = n => n >= 8 && n <= 10;
+const grayFor = n => n / QUESTIONS.length; // 0 at the start, fully silver after the last question
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
+
+/* ---------------- Sound effects (made in the browser, no audio files) ---------------- */
+const Sound = {
+  ctx: null, muted: store.get('zeusMuted') === '1',
+  ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this.ctx = new C(); } if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
+  tone(f, t0, dur, type = 'triangle', vol = .25, f2 = null) {
+    const c = this.ac(); if (!c || this.muted) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05);
+  },
+  noise(t0, dur, vol = .2, filt = 'bandpass', freq = 1200) {
+    const c = this.ac(); if (!c || this.muted) return; const n = c.sampleRate * dur, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / n);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + t0;
+    s.buffer = b; f.type = filt; f.frequency.value = freq; g.gain.value = vol; s.connect(f).connect(g).connect(c.destination); s.start(t);
+  },
+  ding() { this.tone(988, 0, .35, 'sine', .3); this.tone(1319, .12, .6, 'sine', .3); this.tone(1976, .12, .5, 'sine', .08); },
+  buzz() { this.tone(150, 0, .55, 'sawtooth', .18); this.tone(155, 0, .55, 'square', .08); },
+  bark() { [0, .2].forEach(t => { this.tone(520, t, .13, 'square', .12, 230); this.noise(t, .1, .25, 'bandpass', 900); }); },
+  tick() { this.tone(1500, 0, .05, 'square', .06); },
+  drumroll() { for (let k = 0; k < 34; k++) this.noise(k * .05, .06, .08 + k * .006, 'bandpass', 380); },
+  fanfare() { this.noise(0, 1.4, .25, 'highpass', 5000); [523, 659, 784, 1047].forEach((f, k) => this.tone(f, k * .12, .5, 'triangle', .22)); this.tone(1047, .5, 1.1, 'triangle', .22); this.tone(1319, .5, 1.1, 'sine', .1); },
+  start() { [392, 523, 659].forEach((f, k) => this.tone(f, k * .1, .3, 'triangle', .2)); },
+};
+function muteButton() {
+  const b = document.createElement('button'); b.className = 'mute'; b.setAttribute('aria-label', 'Sound on or off');
+  const paint = () => { b.textContent = Sound.muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(!Sound.muted)); };
+  b.onclick = e => { e.stopPropagation(); Sound.muted = !Sound.muted; store.set('zeusMuted', Sound.muted ? '1' : '0'); paint(); if (!Sound.muted) Sound.ding(); };
+  paint(); stage.appendChild(b);
+}
+
+/* ---------------- The stage ---------------- */
+function drawStage(gray, opts = {}) {
+  const { hat = false, crown = false, burst = '', burstColor = '#ffd23f', sakuraPose = 'stand', outfit = 'famu', dogShades = false, carpet = false } = opts;
+  const bulbs = Array.from({ length: 17 }, (_, k) => `<circle class="twinkle" style="animation-delay:${(k % 4) * .25}s" cx="${70 + k * 41}" cy="34" r="8" fill="#ffe680"/>`).join('');
+  const redCarpet = carpet ? `<path d="M330 520 L 360 392 H 480 L 520 520Z" fill="#b3122e"/><path d="M330 520 L 360 392 M520 520 L 480 392" stroke="#ffd23f" stroke-width="4"/>
+    ${[[250, 470], [600, 470]].map(p => `<g><rect x="${p[0] - 5}" y="${p[1] - 70}" width="10" height="70" fill="url(#goldG)" stroke="${O}" stroke-width="1.6"/><circle cx="${p[0]}" cy="${p[1] - 74}" r="9" fill="url(#goldG)" stroke="${O}" stroke-width="1.6"/></g>`).join('')}
+    <path d="M250 400 Q 290 440 330 410 M600 400 Q 560 440 520 410" stroke="#8a0f24" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${[[200, 150], [700, 120], [560, 90], [110, 260], [740, 300], [300, 110], [660, 230]].map((p, k) => `<g transform="translate(${p[0]} ${p[1]})"><g class="flash" style="animation-delay:${(k * .43).toFixed(2)}s"><circle r="26" fill="#fff" opacity=".85"/><path d="M0 -48 L6 -6 L48 0 L6 6 L0 48 L-6 6 L-48 0 L-6 -6Z" fill="#fff"/></g></g>`).join('')}` : '';
+  stage.innerHTML = `<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Zeus on the game show stage">
+    <defs><linearGradient id="curt" x1="0" x2="1"><stop offset="0" stop-color="#7a0f22"/><stop offset=".5" stop-color="#c0223b"/><stop offset="1" stop-color="#7a0f22"/></linearGradient>
+      <radialGradient id="spot" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#fff6d6" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f5c"/><stop offset="1" stop-color="#1a0d2e"/></linearGradient></defs>
+    <rect width="800" height="520" fill="#21123a"/>
+    <g filter="url(#soft)">${Array.from({ length: 9 }, (_, k) => `<path d="M${k * 100 - 20} 0 Q ${k * 100 + 30} 200 ${k * 100 - 10} 400" stroke="#2f1b52" stroke-width="40" fill="none"/>`).join('')}</g>
+    <rect y="390" width="800" height="130" fill="url(#floor)"/><path d="M0 390 H800" stroke="#ffd23f" stroke-width="3" opacity=".6"/>
+    <g class="spotL"><polygon points="300,0 340,0 520,460 140,460" fill="url(#spot)"/></g>
+    <g class="spotR"><polygon points="460,0 500,0 660,460 280,460" fill="url(#spot)" opacity=".6"/></g>
+    <ellipse cx="420" cy="470" rx="200" ry="26" fill="#fff6d6" opacity=".18"/>
+    ${redCarpet}
+    <path d="M0 0 H130 Q 110 200 150 420 Q 70 440 0 430Z" fill="url(#curt)"/><path d="M800 0 H670 Q 690 200 650 420 Q 730 440 800 430Z" fill="url(#curt)"/>
+    <path d="M0 0 H800 V60 Q 700 90 600 60 Q 500 90 400 60 Q 300 90 200 60 Q 100 90 0 60Z" fill="url(#curt)"/>
+    <rect x="40" y="18" width="720" height="34" rx="17" fill="#3b1f12" opacity=".55"/>${bulbs}
+    <g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-70" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#fff">SAKURA</text><text y="-44" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="17" fill="#ffd23f">aka Mom</text></g>
+    ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}
+    ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
+    ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
+    <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
+    ${mood === 'happy' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
+    ${burst ? `<g transform="translate(620 150) rotate(8) scale(.85)"><g class="pop"><polygon points="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, r = k % 2 ? 46 : 70; return `${(Math.cos(a) * r * 1.6).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ')}" fill="${burstColor}" stroke="${O}" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="32" fill="#fff" stroke="${O}" stroke-width="4" paint-order="stroke">${burst}</text></g></g>` : ''}
+  </svg>
+  <div class="meter" aria-label="Silver Fox Meter"><span>Silver Fox Meter</span><div class="bar"><i style="width:${Math.round(gray * 100)}%"></i></div></div>`;
+  muteButton();
+}
+
+/* ---------------- Game flow ---------------- */
+function intro() {
+  i = 0; score = 0; mood = 'idle'; stopTimer();
+  timerSecs = +(store.get('zeusTimer') || 0);
+  drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
+  panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>The Zeus Show</h1>
+    <p class="lead">Hosted by Sakura (aka Mom), with special guest Zazu, Zeus’s little sister. Ten questions plus two bonus rounds. How well do you <em>really</em> know the King of the Gods?</p>
+    <p class="note">Heads up: every question takes a toll. Zeus starts out young and brown, and he gets a little grayer each round.</p>
+    <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
+    <button class="big" id="go">Start the show 🎤</button>
+    <p class="keys">Hosting on a TV? Press A–D (or 1–4) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
+  panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    timerSecs = +b.dataset.t; store.set('zeusTimer', String(timerSecs));
+    panel.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  });
+  document.getElementById('go').onclick = () => { Sound.start(); ask(); };
+}
+
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function startTimer() {
+  stopTimer(); if (!timerSecs) return;
+  const end = Date.now() + timerSecs * 1000, bar = document.getElementById('tbar'), lab = document.getElementById('tlab');
+  let lastSec = timerSecs;
+  timerId = setInterval(() => {
+    const left = Math.max(0, end - Date.now()), sec = Math.ceil(left / 1000);
+    bar.style.width = (left / (timerSecs * 1000) * 100) + '%'; lab.textContent = sec + 's';
+    bar.parentElement.classList.toggle('low', sec <= 5);
+    if (sec !== lastSec && sec <= 5 && sec > 0) Sound.tick();
+    lastSec = sec;
+    if (left <= 0) { stopTimer(); pick(-1); }
+  }, 100);
+}
+
+function ask() {
+  answered = false; mood = 'idle';
+  const Q = QUESTIONS[i];
+  drawStage(grayFor(i), { outfit: outfitFor(i), dogShades: shadesFor(i), sakuraPose: i >= 4 && i < 8 ? 'hip' : 'stand' });
+  panel.innerHTML = `<div class="top"><span class="qnum">${Q.bonus ? `Bonus round ${i - 9} of 2` : `Question ${i + 1} of 10`}</span><span class="score">Score: <b>${score}</b></span></div>
+    ${timerSecs ? `<div class="timer"><div class="track"><i id="tbar"></i></div><span id="tlab">${timerSecs}s</span></div>` : ''}
+    <div class="cat${Q.bonus ? ' bonus' : ''}">${esc(Q.cat)}</div><h2>${esc(Q.q)}</h2>
+    <div class="opts">${Q.a.map((t, k) => `<button class="opt" data-k="${k}"><b>${LETTERS[k]}</b><span>${esc(t)}</span></button>`).join('')}</div>
+    <div id="after"></div>`;
+  panel.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.k));
+  panel.scrollTop = 0;
+  startTimer();
+}
+
+function pick(k) {
+  if (answered) return; answered = true; stopTimer();
+  const Q = QUESTIONS[i], right = k === Q.c, timedOut = k === -1;
+  if (right) { score++; Sound.ding(); setTimeout(() => Sound.bark(), 450); } else Sound.buzz();
+  mood = right ? 'happy' : 'sad';
+  panel.querySelectorAll('.opt').forEach(b => {
+    const n = +b.dataset.k; b.disabled = true;
+    if (n === Q.c) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); else b.classList.add('dim');
+  });
+  panel.querySelector('.score b').textContent = score;
+  const look = { outfit: outfitFor(i), dogShades: shadesFor(i) };
+  drawStage(grayFor(i + 1), right ? { ...look, burst: 'CORRECT!', burstColor: '#06d6a0', sakuraPose: 'cheer' } : { ...look, burst: timedOut ? 'TIME!' : 'NOPE!', burstColor: '#ff4d6d', sakuraPose: i >= 4 && i < 8 ? 'hip' : 'stand' });
+  const last = i === QUESTIONS.length - 1;
+  document.getElementById('after').innerHTML = `<p class="verdict ${right ? 'yes' : 'no'}">${timedOut ? 'Time’s up! Zeus got bored and wandered off to nap.' : esc(pickLine(right ? CHEERS : JEERS))}</p>
+    ${right ? '' : `<p class="answer">The answer was <b>${LETTERS[Q.c]}) ${esc(Q.a[Q.c])}</b>.</p>`}
+    <p class="quip">🐾 ${esc(QUIPS[i][right ? 0 : 1])}</p>
+    <button class="big" id="next">${last ? 'See your results 🏆' : 'Next question ➜'}</button>`;
+  const nb = document.getElementById('next'); nb.onclick = () => { i++; last ? drumroll() : ask(); }; nb.focus({ preventScroll: true });
+}
+
+function drumroll() {
+  mood = 'idle';
+  drawStage(1, { outfit: 'black', sakuraPose: 'stand' });
+  panel.innerHTML = `<p class="kicker">The moment of truth</p><h1 class="roll">And your final score is…</h1><p class="drums" aria-hidden="true">🥁 🥁 🥁</p>`;
+  Sound.drumroll();
+  setTimeout(() => { Sound.fanfare(); finale(); }, 1900);
+}
+
+function finale() {
+  mood = 'happy';
+  const [, title, line] = RANKS.find(r => score >= r[0]);
+  drawStage(1, { outfit: 'black', crown: true, dogShades: true, carpet: true, burst: `${score}/${QUESTIONS.length}`, burstColor: '#7b5cff', sakuraPose: 'cheer' });
+  panel.innerHTML = `<p class="kicker">Final results</p><h1>${score} out of ${QUESTIONS.length}</h1>
+    <p class="rank">👑 ${esc(title)}</p><p class="lead">${esc(line)}</p>
+    <p class="note">Twelve questions later, Zeus is officially a silver fox. Distinguished. Dignified. Still terrified of the vacuum.</p>
+    <div class="board"><h3>🏆 Zeus Show Leaderboard</h3>
+      <form id="scoreForm"><label for="pname">Put your name on the board</label><div class="row"><input id="pname" maxlength="30" placeholder="Your name" required autocomplete="nickname"><button type="submit" class="small">Post my score</button></div><p id="postStatus" role="status"></p></form>
+      <ol id="leaders"><li class="muted">Loading the leaderboard…</li></ol></div>
+    <div class="row-btns"><button class="big" id="share">Share my score 📣</button><button class="big alt" id="again">Play again 🔁</button></div>
+    <p id="shareStatus" role="status"></p>`;
+  document.getElementById('again').onclick = intro;
+  document.getElementById('share').onclick = () => share(title);
+  document.getElementById('scoreForm').onsubmit = postScore;
+  loadLeaders();
+}
+
+/* ---------------- Leaderboard (Supabase) ---------------- */
+const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' };
+async function loadLeaders(mine) {
+  const ol = document.getElementById('leaders'); if (!ol) return;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/zeus_show_scores?select=id,name,score&order=score.desc,created_at.asc&limit=10`, { headers });
+    if (!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    ol.innerHTML = rows.length ? rows.map(x => `<li class="${x.id === mine ? 'me' : ''}"><span>${esc(x.name)}</span><b>${x.score}/${QUESTIONS.length}</b></li>`).join('')
+      : '<li class="muted">No scores yet. Be the first legend on the board!</li>';
+  } catch { ol.innerHTML = '<li class="muted">The leaderboard opens once the show is on its real website.</li>'; }
+}
+async function postScore(e) {
+  e.preventDefault();
+  const f = e.target, st = document.getElementById('postStatus'), name = document.getElementById('pname').value.trim();
+  if (!name) return;
+  f.querySelector('button').disabled = true; st.textContent = 'Posting…';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/zeus_show_scores?select=id`, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ name, score }) });
+    if (!r.ok) throw new Error(r.status);
+    const [row] = await r.json();
+    st.textContent = 'You’re on the board! Zeus is mildly impressed.'; f.querySelector('input').disabled = true;
+    loadLeaders(row && row.id);
+  } catch { st.textContent = 'Couldn’t post your score here. It works on the real website.'; f.querySelector('button').disabled = false; }
+}
+
+/* ---------------- Share ---------------- */
+async function share(title) {
+  const st = document.getElementById('shareStatus');
+  const onWeb = /^https?:$/.test(location.protocol) && !/claude(usercontent)?\./.test(location.hostname);
+  const text = `I scored ${score}/${QUESTIONS.length} on The Zeus Show and I'm officially "${title}"! 🐩👑 Think you know Zeus better than me?`;
+  const url = onWeb ? location.origin + location.pathname : '';
+  try { if (navigator.share) { await navigator.share({ title: 'The Zeus Show', text, url: url || undefined }); st.textContent = 'Shared! Zeus is now famous.'; return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url ? `${text} ${url}` : text); st.textContent = 'Copied! Paste it in a text or group chat.'; return; } catch { }
+  st.innerHTML = `Copy this and send it:<textarea readonly rows="3">${esc(url ? `${text} ${url}` : text)}</textarea>`;
+}
+
+/* ---------------- Keys & taps ---------------- */
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea')) return;
+  const key = e.key.toUpperCase();
+  const k = 'ABCD'.indexOf(key) >= 0 ? 'ABCD'.indexOf(key) : '1234'.indexOf(key);
+  if (k >= 0 && document.querySelector('.opt:not(:disabled)') && !answered) pick(k);
+  if (e.key === 'Enter' && answered && document.getElementById('next') && document.activeElement !== document.getElementById('next')) document.getElementById('next').click();
+});
+stage.addEventListener('click', e => { const z = e.target.closest('.tap'); if (z) { z.classList.remove('boing'); void z.getBBox(); z.classList.add('boing'); Sound.bark(); } });
+
+intro();
