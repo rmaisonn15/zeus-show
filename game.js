@@ -247,7 +247,7 @@ const TRIBUTE = {
   dates: 'February 10, 2012 – December 19, 2025',
   message: 'Hey Papo, you are truly missed. From your ferocious bark to the way you would cry for me to tuck you into bed. Every moment with you was filled with love, excitement, and a good nap. Please continue to protect us the same way you always have. You were great to all of us but exceptional to your mom. Know that every day she thinks of you and is appreciative to have called you her son. Until we meet again. Thanks for being my favorite pup.',
   signoff: 'Love, Dad (Ricardo)',
-  dedication: '', // e.g. 'Made for Sakura, in loving memory of Zeus'
+  dedication: 'Made for Sakura, in loving memory of Zeus',
 };
 
 function tribute() {
