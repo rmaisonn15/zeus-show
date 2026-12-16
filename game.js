@@ -8,9 +8,14 @@ const QUESTIONS = [
   { cat: 'Mortal Enemy', q: 'Zeus acts sweet, until this arch-nemesis enters the picture:', a: ['Zazu, the second she gets near his bowl', 'White men on bikes or scooters (no fault there)', 'Anyone who attempts to come at his mom', 'Heathcliff, Mr. Darcy, and Atticus'], c: 2 },
   { cat: 'Favorite Sleeping Spot', q: 'When it’s finally time to recharge, where are you most likely to find Zeus fast asleep?', a: ['In Zazu’s tiny bed, with Zazu evicted', 'On the bed next to a parent', 'Sunbathing on the balcony', 'On top of a pile of clean laundry'], c: 1 },
   { cat: 'Signature Move', q: 'What is Zeus’s go-to move when he wants your undivided attention right now?', a: ['The dramatic side-eye and huff', 'Sending Zazu in as a decoy', 'Sitting completely still and staring into your soul', 'Tap dancing with his happy feet'], c: 3 },
-  { cat: 'Most Annoying Habit', q: 'Even the King of the Gods has a habit that tests everyone’s patience — what is the most annoying thing about Zeus?', a: ['Barking at the doorbell on TV', 'Devising an escape plan to get around the gate and framing Zazu for it', 'Playing the Grandma game', 'Tattling on Zazu for things he did'], c: 2 },
-  { cat: 'Signature Superpower', q: 'What can Zeus do that no one else can?', a: ['Capture your heart instantly', 'Get his grandma to do what he wants', 'The earthquake', 'Bark in three different octaves'], c: 0 },
-  { cat: 'Bonus: Grandpa Bala', bonus: true, q: 'Grandpa Bala has his very own name for his grandpup. What does Grandpa Bala call him?', a: ['Big Z', 'Sir Barks-a-Lot', 'Zeus Deuce', 'Zeusy Goosey'], c: 2 },
+  { cat: 'Most Annoying Habit', shades: true, q: 'Even the King of the Gods has a habit that tests everyone’s patience — what is the most annoying thing about Zeus?', a: ['Barking at the doorbell on TV', 'Devising an escape plan to get around the gate and framing Zazu for it', 'Playing the Grandma game', 'Tattling on Zazu for things he did'], c: 2 },
+  { cat: 'Signature Superpower', shades: true, q: 'What can Zeus do that no one else can?', a: ['Capture your heart instantly', 'Get his grandma to do what he wants', 'The earthquake', 'Bark in three different octaves'], c: 0 },
+  { cat: 'Favorite Cousin', q: 'Who is Zeus’s favorite cousin?', a: ['Mr. Darcy', 'One of Uncle Sean’s 7 kids', 'Scooby Doo', 'Evie (she doesn’t even know it)', 'Brielle and Aria'], c: 3 },
+  { cat: 'Favorite Uncle', q: 'Who is Zeus’s favorite uncle?', a: ['Uncle Luke', 'Uncle Terry', 'Uncle Sam', 'Uncle Orvil… (never mind, we do not know that man)'], c: 1 },
+  { cat: 'Famous Haircut', q: 'What is the name of Zeus’s famous haircut?', a: ['The Dominican blowout', 'A fade', 'A mohawk', 'A zero'], c: 0 },
+  { cat: 'Spirit Animal', q: 'Which animal was Zeus most often compared to?', a: ['An intimidating lion', 'An angry bull', 'A ferocious grizzly bear', 'A vicious snake'], c: 2 },
+  { cat: 'Birthday', q: 'When is Zeus’s birthday?', a: ['All year round', 'April 2', 'October 13', 'February 10'], c: 3 },
+  { cat: 'Bonus: Grandpa Bala', bonus: true, shades: true, q: 'Grandpa Bala has his very own name for his grandpup. What does Grandpa Bala call him?', a: ['Big Z', 'Sir Barks-a-Lot', 'Zeus Deuce', 'Zeusy Goosey'], c: 2 },
   { cat: 'Bonus: In One Word', bonus: true, q: 'Which word best describes Zeus?', a: ['Sophisticated', 'Fancy', 'Royalty', 'Regal'], c: 3 },
 ];
 // Funny reactions: a random one from each pool, plus a line about that question
@@ -49,17 +54,23 @@ const QUIPS = [
   ['Tap, tap, tap. You will look at him now.', 'It’s the happy-feet tap dance. Nobody resists the tap dance.'],
   ['The Grandma game is undefeated and so is Zeus.', 'It’s the Grandma game. The escape plan is just a side hustle.'],
   ['One look and your heart belongs to Zeus. Sorry, it’s the law.', 'He captures your heart instantly. Grandma control is a close second.'],
+  ['Evie! She doesn’t even know it, but now everybody does.', 'It’s Evie. Shh, don’t tell her. She still doesn’t know.'],
+  ['Uncle Terry, the people’s champion.', 'It’s Uncle Terry. And for the record, nobody knows Uncle Orvil.'],
+  ['The Dominican blowout: bouncy, glossy, iconic.', 'It’s the Dominican blowout. A fade? On these curls? Never.'],
+  ['A ferocious grizzly bear in a poodle costume.', 'A ferocious grizzly bear. The curls are just a disguise.'],
+  ['February 10, a national holiday in this house.', 'February 10. Mark your calendar, there will be cake.'],
   ['Zeus Deuce! Grandpa Bala would be proud.', 'Grandpa Bala calls him Zeus Deuce. Write it down.'],
   ['Regal. Obviously. Look at that posture.', 'The answer is regal. Fancy is for amateurs.'],
 ];
 let lastLine = '';
 const pickLine = list => { let t; do { t = list[Math.floor(Math.random() * list.length)]; } while (t === lastLine && list.length > 1); lastLine = t; return t; };
-const LETTERS = ['A', 'B', 'C', 'D'];
+const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+const MAIN = QUESTIONS.filter(q => !q.bonus).length, BONUS = QUESTIONS.length - MAIN;
 const RANKS = [
-  [12, 'Certified Zeus Scholar', 'Perfect score! You may now approach the throne.'],
-  [9, 'Inner Circle', 'You clearly have bed-next-to-a-parent privileges.'],
-  [7, 'Trusted Treat Dispenser', 'Zeus approves. Mostly. Bring Dentastix.'],
-  [4, 'Casual Fan', 'You know the dog. The dog is still deciding about you.'],
+  [17, 'Certified Zeus Scholar', 'Perfect score! You may now approach the throne.'],
+  [13, 'Inner Circle', 'You clearly have bed-next-to-a-parent privileges.'],
+  [10, 'Trusted Treat Dispenser', 'Zeus approves. Mostly. Bring Dentastix.'],
+  [6, 'Casual Fan', 'You know the dog. The dog is still deciding about you.'],
   [0, 'Potential Bite Victim', 'Zeus is side-eyeing you. Study up and try again.'],
 ];
 
@@ -73,7 +84,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 let i = 0, score = 0, answered = false, mood = 'idle', timerSecs = 0, timerId = null;
 
 const outfitFor = n => n < 4 ? 'famu' : n < 8 ? 'corporate' : 'black';
-const shadesFor = n => n >= 8 && n <= 10;
+const shadesFor = n => !!(QUESTIONS[n] && QUESTIONS[n].shades);
 const grayFor = n => n / QUESTIONS.length; // 0 at the start, fully silver after the last question
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
 
@@ -149,11 +160,11 @@ function intro() {
   timerSecs = +(store.get('zeusTimer') || 0);
   drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
   panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>The Zeus Show</h1>
-    <p class="lead">Hosted by Sakura (aka Mom), with special guest Zazu, Zeus’s little sister. Ten questions plus two bonus rounds. How well do you <em>really</em> know the King of the Gods?</p>
+    <p class="lead">Hosted by Sakura (aka Mom), with special guest Zazu, Zeus’s little sister. Fifteen questions plus two bonus rounds. How well do you <em>really</em> know the King of the Gods?</p>
     <p class="note">Heads up: every question takes a toll. Zeus starts out young and brown, and he gets a little grayer each round.</p>
     <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
     <button class="big" id="go">Start the show 🎤</button>
-    <p class="keys">Hosting on a TV? Press A–D (or 1–4) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
+    <p class="keys">Hosting on a TV? Press A–E (or 1–5) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
   panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     timerSecs = +b.dataset.t; store.set('zeusTimer', String(timerSecs));
     panel.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
@@ -180,7 +191,7 @@ function ask() {
   answered = false; mood = 'idle';
   const Q = QUESTIONS[i];
   drawStage(grayFor(i), { outfit: outfitFor(i), dogShades: shadesFor(i), sakuraPose: i >= 4 && i < 8 ? 'hip' : 'stand' });
-  panel.innerHTML = `<div class="top"><span class="qnum">${Q.bonus ? `Bonus round ${i - 9} of 2` : `Question ${i + 1} of 10`}</span><span class="score">Score: <b>${score}</b></span></div>
+  panel.innerHTML = `<div class="top"><span class="qnum">${Q.bonus ? `Bonus round ${i - MAIN + 1} of ${BONUS}` : `Question ${i + 1} of ${MAIN}`}</span><span class="score">Score: <b>${score}</b></span></div>
     ${timerSecs ? `<div class="timer"><div class="track"><i id="tbar"></i></div><span id="tlab">${timerSecs}s</span></div>` : ''}
     <div class="cat${Q.bonus ? ' bonus' : ''}">${esc(Q.cat)}</div><h2>${esc(Q.q)}</h2>
     <div class="opts">${Q.a.map((t, k) => `<button class="opt" data-k="${k}"><b>${LETTERS[k]}</b><span>${esc(t)}</span></button>`).join('')}</div>
@@ -224,7 +235,7 @@ function finale() {
   drawStage(1, { outfit: 'black', crown: true, dogShades: true, carpet: true, burst: `${score}/${QUESTIONS.length}`, burstColor: '#7b5cff', sakuraPose: 'cheer' });
   panel.innerHTML = `<p class="kicker">Final results</p><h1>${score} out of ${QUESTIONS.length}</h1>
     <p class="rank">👑 ${esc(title)}</p><p class="lead">${esc(line)}</p>
-    <p class="note">Twelve questions later, Zeus is officially a silver fox. Distinguished. Dignified. Still terrified of the vacuum.</p>
+    <p class="note">Seventeen questions later, Zeus is officially a silver fox. Distinguished. Dignified. Still terrified of the vacuum.</p>
     <div class="board"><h3>🏆 Zeus Show Leaderboard</h3>
       <form id="scoreForm"><label for="pname">Put your name on the board</label><div class="row"><input id="pname" maxlength="30" placeholder="Your name" required autocomplete="nickname"><button type="submit" class="small">Post my score</button></div><p id="postStatus" role="status"></p></form>
       <ol id="leaders"><li class="muted">Loading the leaderboard…</li></ol></div>
@@ -362,8 +373,8 @@ async function share(title) {
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
   const key = e.key.toUpperCase();
-  const k = 'ABCD'.indexOf(key) >= 0 ? 'ABCD'.indexOf(key) : '1234'.indexOf(key);
-  if (k >= 0 && document.querySelector('.opt:not(:disabled)') && !answered) pick(k);
+  const k = 'ABCDE'.indexOf(key) >= 0 ? 'ABCDE'.indexOf(key) : '12345'.indexOf(key);
+  if (k >= 0 && document.querySelector(`.opt[data-k="${k}"]:not(:disabled)`) && !answered) pick(k);
   if (e.key === 'Enter' && answered && document.getElementById('next') && document.activeElement !== document.getElementById('next')) document.getElementById('next').click();
 });
 stage.addEventListener('click', e => { const z = e.target.closest('.tap'); if (z) { z.classList.remove('boing'); void z.getBBox(); z.classList.add('boing'); Sound.bark(); } });
