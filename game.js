@@ -1,7 +1,7 @@
 /* The Zeus Show — a 10-question game show. Zeus grays a little with every question. */
 const QUESTIONS = [
   { cat: 'Original Name', q: 'What was Zeus’s original name before he officially became the King of the Gods?', a: ['Sir Fluffington the Third', 'Nickel', 'Little Brisket (Uncle David’s suggestion)', 'Zazu Senior'], c: 1 },
-  { cat: 'Favorite Treat', q: 'If Zeus could only eat one snack for the rest of his life, what is his absolute favorite treat?', a: ['McDonald’s Fries of Death', 'Whatever Zazu is eating at that exact moment', 'Dentastix', 'Kale chips (he’s watching his figure)'], c: 2 },
+  { cat: 'Favorite Treat', q: 'If Zeus could only eat one snack for the rest of his life, what is his absolute favorite treat?', a: ['McDonald’s Fries of Doom', 'Whatever Zazu is eating at that exact moment', 'Dentastix', 'Kale chips (he’s watching his figure)'], c: 2 },
   { cat: 'Bite Victims', q: 'Zeus has been known to hand out a few love nips — who on this list is NOT one of his bite victims?', a: ['Auntie Cher', 'Uncle Swizz', 'Your Raggedy Ass Ex… Not Me, The Other One', 'Grandma'], c: 3 },
   { cat: 'Favorite Activity', q: 'When Zeus is ready to unwind, what is his all-time favorite activity?', a: ['Napping in complete silence', 'Taking out the trash, because he is such a hard worker', 'Drafting his revenge plan against Chester and Charlie', 'Completing variance reports'], c: 0 },
   { cat: 'Nicknames', q: 'A legend has many titles — which of the following is NOT one of Zeus’s real nicknames?', a: ['Zootie', 'Lil Zuzu', 'Papo', 'Zutakins'], c: 1 },
@@ -40,7 +40,7 @@ const JEERS = [
 ];
 const QUIPS = [
   ['Nickel was just his rookie name. Kings get upgrades.', 'His name was Nickel. Pay attention, it’s worth at least five cents.'],
-  ['Dentastix: fresh breath, zero regrets.', 'It’s Dentastix. The McDonald’s Fries of Death are a cheat day, not a lifestyle.'],
+  ['Dentastix: fresh breath, zero regrets.', 'It’s Dentastix. The McDonald’s Fries of Doom are a cheat day, not a lifestyle.'],
   ['Grandma is the one person nobody bites. Zeus knows who pays for the treats.', 'Grandma has never been bitten. Grandma is protected by law.'],
   ['Complete silence. Not a peep. Not a doorbell. Not a Zazu.', 'He’s napping in complete silence. Taking out the trash is beneath a god.'],
   ['Lil Zuzu? Never heard of her.', 'Lil Zuzu is made up. Zootie, Papo and Zutakins are his real government names.'],
