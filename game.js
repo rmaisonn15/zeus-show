@@ -110,6 +110,7 @@ const Sound = {
   tick() { this.tone(1500, 0, .05, 'square', .06); },
   drumroll() { for (let k = 0; k < 34; k++) this.noise(k * .05, .06, .08 + k * .006, 'bandpass', 380); },
   fanfare() { this.noise(0, 1.4, .25, 'highpass', 5000); [523, 659, 784, 1047].forEach((f, k) => this.tone(f, k * .12, .5, 'triangle', .22)); this.tone(1047, .5, 1.1, 'triangle', .22); this.tone(1319, .5, 1.1, 'sine', .1); },
+  chime(t0 = 0) { [1319, 1568, 1976, 2637].forEach((f, k) => { this.tone(f, t0 + k * .28, 2.2, 'sine', .08); }); this.tone(659, t0, 3, 'sine', .07); },
   lullaby() { [[523, 0], [659, .45], [784, .9], [1047, 1.35], [988, 2.0], [784, 2.45], [880, 2.9], [784, 3.6], [659, 4.3], [784, 5.0], [523, 5.8]].forEach(([f, t]) => { this.tone(f, t, 1.4, 'sine', .14); this.tone(f * 2, t, .6, 'sine', .03); }); },
   start() { [392, 523, 659].forEach((f, k) => this.tone(f, k * .1, .3, 'triangle', .2)); },
 };
@@ -265,6 +266,8 @@ const TRIBUTE = {
 function tribute() {
   stopTimer(); mood = 'idle';
   const sunsetSky = `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b4f"/><stop offset=".45" stop-color="#b8487a"/><stop offset=".75" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+      <radialGradient id="faceFade" gradientUnits="userSpaceOnUse" cx="540" cy="150" r="128"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+      <mask id="faceMask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="520"><rect width="800" height="520" fill="url(#faceFade)"/></mask>
       <radialGradient id="sunglow"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#ffcf7a" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>`;
   const skyline = [[40, 300, 60], [110, 270, 50], [170, 290, 70], [250, 250, 45], [300, 280, 60], [520, 260, 55], [580, 290, 70], [660, 250, 50], [720, 280, 60]]
     .map(b => `<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${340 - b[1]}" fill="#5a2d5e" opacity=".55"/>`).join('');
@@ -284,10 +287,15 @@ function tribute() {
       <g class="youngZeus">${zeus({ x: 420, y: 478, s: .62, gray: 0, cls: 'bob', tap: false })}</g>
       <g class="glow">${[[440, 360], [520, 340], [470, 300], [560, 380], [400, 330]].map((p, k) => spark(p[0], p[1], .8, '#fff8d6', k * .3)).join('')}</g>
     </g>
+    <g class="skyFace">
+      <circle cx="525" cy="158" r="135" fill="url(#sunglow)" opacity=".8"/>
+      <g mask="url(#faceMask)" opacity=".72">${zeus({ x: 383, y: 455, s: 1.65, gray: 0, cls: 'skyBob', tap: false, shadow: false, collar: false })}</g>
+      ${[[395, 95], [655, 105], [410, 230], [640, 230], [525, 40]].map((p, k) => spark(p[0], p[1], .7, '#fff8d6', k * .4)).join('')}
+    </g>
     <g class="pawtrail">${[[500, 398], [516, 380], [530, 362], [542, 345], [552, 330], [560, 316]].map((p, k) => `<g transform="translate(${p[0]} ${p[1]}) rotate(40) scale(${(1 - k * .12).toFixed(2)})" style="animation-delay:${(6.5 + k * .5).toFixed(2)}s" class="paw"><circle r="5" fill="#fff" opacity=".85"/><circle cx="-6" cy="-7" r="2.5" fill="#fff" opacity=".85"/><circle cx="0" cy="-9" r="2.5" fill="#fff" opacity=".85"/><circle cx="6" cy="-7" r="2.5" fill="#fff" opacity=".85"/></g>`).join('')}</g>
   </svg>`;
   muteButton();
-  Sound.lullaby();
+  Sound.lullaby(); Sound.chime(10.6);
   panel.innerHTML = `<div class="memorial">
       <p class="kicker">Thank you for playing</p>
       <h1 class="mem-title">${esc(TRIBUTE.title)}</h1>
