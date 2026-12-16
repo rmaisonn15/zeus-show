@@ -244,7 +244,7 @@ function finale() {
 const TRIBUTE = {
   title: 'In Loving Memory of Zeus',
   subtitle: 'King of the Gods · Party Poodle of Miami · Forever our good boy',
-  dates: '', // e.g. '2012 – 2025'
+  dates: 'February 10, 2012 – December 19, 2025',
   message: 'Zeus, thank you for every nap in complete silence, every happy-feet tap dance, and every time you stood between me and the world. You made every day a party. Run free, my sweet boy. We’ll play again someday.',
   signoff: 'Love always, Mom',
 };
