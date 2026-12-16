@@ -55,6 +55,33 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
 .big.alt { background: #fff; }
 .flash { transform-box: fill-box; transform-origin: center; animation: flash 2.6s ease-out infinite; opacity: 0; }
 @keyframes flash { 0%, 70%, 100% { opacity: 0; transform: scale(.3); } 74% { opacity: 1; transform: scale(1); } 85% { opacity: 0; transform: scale(1.2); } }
+.farewell-btn { display: block; margin-top: 14px; background: linear-gradient(90deg, #ff9a6b, #ffd59a); color: #3b1f3f; }
+.oldZeus { animation: fadeOut 2.4s ease-in-out 1.2s forwards; }
+.youngZeus { opacity: 0; animation: fadeIn 2.4s ease-in-out 1.2s forwards; }
+.glow { opacity: 0; animation: glowPulse 3s ease-in-out .8s 1 forwards; }
+.ascend { transform-box: fill-box; transform-origin: center; animation: ascend 6s cubic-bezier(.45, 0, .4, 1) 5s forwards; }
+.paw { opacity: 0; animation: pawIn 4s ease-out forwards; }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes glowPulse { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ascend { 0% { transform: translate(0, 0); opacity: 1; } 15% { transform: translate(40px, -6px); } 85% { opacity: .9; } 100% { transform: translate(125px, -125px) scale(.3); opacity: 0; } }
+@keyframes pawIn { 0% { opacity: 0; } 20% { opacity: .9; } 100% { opacity: 0; } }
+.memorial { text-align: center; padding: 8px 0 4px; animation: fadeIn 2s ease .5s both; opacity: 0; }
+.mem-title { font: 700 clamp(2rem, 7vw, 3.2rem)/1.1 Fredoka, sans-serif !important; color: #ffe3a3 !important; text-shadow: 0 2px 18px rgba(255, 154, 107, .6) !important; }
+.mem-dates { font: 600 1.2rem Fredoka, sans-serif; color: #ffd59a; margin: 0; }
+.mem-sub { font: 600 1rem Fredoka, sans-serif; color: #ffb3c7; letter-spacing: .02em; }
+.memorial blockquote { margin: 18px auto; max-width: 34em; font-size: 1.15rem; line-height: 1.6; font-style: italic; }
+.memorial cite { display: block; margin-top: 10px; font: 600 1.05rem Fredoka, sans-serif; font-style: normal; color: #ffe3a3; }
+.mem-zazu { opacity: .8; }
+.memwall label { margin-top: 8px; }
+.memwall input, .memwall textarea { width: 100%; font: 16px Nunito, sans-serif; padding: 10px 14px; border-radius: 14px; border: 2px solid #fff; background: #fff; color: #2e1a52; }
+.memwall input { min-height: 48px; }
+.memwall .small { margin-top: 10px; }
+#memStatus { font-weight: 700; color: #ffe3a3; }
+#memories { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+#memories li { padding: 12px 14px; border-radius: 14px; background: rgba(255, 213, 154, .12); border-left: 4px solid #ffd59a; }
+#memories li p { margin: 0 0 4px; line-height: 1.5; overflow-wrap: anywhere; }
+#memories li span { font: 600 .95rem Fredoka, sans-serif; color: #ffd59a; }
 .cat.bonus { background: var(--gold); color: #2e1a52; }
 .cat { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 99px; background: var(--pink); font: 700 .85rem Fredoka, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
 .opts { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
@@ -185,4 +212,8 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oldZeus, .pawtrail, .glow { display: none; }
+  .youngZeus, .memorial { opacity: 1 !important; }
 }

@@ -11,4 +11,6 @@ Extras: sound effects (made in the browser; 🔊 button to mute), an optional 15
 
 The leaderboard stores names and scores in Supabase (`zeus_show_scores` table, Atlas project). Visitors can only read and add scores. It works once the site is on a real web address.
 
+Tribute ending: after the results, "One last thing…" plays a farewell. Zeus turns young again and trots into a Miami sunset, followed by an "In Loving Memory" card and a memory wall. Edit the card text in the `TRIBUTE` section of `game.js` (add his dates in `dates`). Memories are stored in Supabase (`zeus_memories` table); visitors can only read and add them.
+
 Static site: deploy on Vercel with no build step.

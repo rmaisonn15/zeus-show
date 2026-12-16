@@ -66,6 +66,7 @@ const RANKS = [
 const SUPABASE_URL = 'https://qhgdkbkngfmurjkhemor.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZ2RrYmtuZ2ZtdXJqa2hlbW9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTg0MTMsImV4cCI6MjExMjU5NDQxM30.S-wM9OQL-ru85R_3RBy4X4YG_spYeYT4Ip8ySM_GsWw'; // public key: can only read and add leaderboard scores
 
+const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' };
 const stage = document.getElementById('stage');
 const panel = document.getElementById('panel');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,6 +99,7 @@ const Sound = {
   tick() { this.tone(1500, 0, .05, 'square', .06); },
   drumroll() { for (let k = 0; k < 34; k++) this.noise(k * .05, .06, .08 + k * .006, 'bandpass', 380); },
   fanfare() { this.noise(0, 1.4, .25, 'highpass', 5000); [523, 659, 784, 1047].forEach((f, k) => this.tone(f, k * .12, .5, 'triangle', .22)); this.tone(1047, .5, 1.1, 'triangle', .22); this.tone(1319, .5, 1.1, 'sine', .1); },
+  lullaby() { [[523, 0], [659, .45], [784, .9], [1047, 1.35], [988, 2.0], [784, 2.45], [880, 2.9], [784, 3.6], [659, 4.3], [784, 5.0], [523, 5.8]].forEach(([f, t]) => { this.tone(f, t, 1.4, 'sine', .14); this.tone(f * 2, t, .6, 'sine', .03); }); },
   start() { [392, 523, 659].forEach((f, k) => this.tone(f, k * .1, .3, 'triangle', .2)); },
 };
 function muteButton() {
@@ -184,7 +186,7 @@ function ask() {
     <div class="opts">${Q.a.map((t, k) => `<button class="opt" data-k="${k}"><b>${LETTERS[k]}</b><span>${esc(t)}</span></button>`).join('')}</div>
     <div id="after"></div>`;
   panel.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.k));
-  panel.scrollTop = 0;
+  panel.scrollTop = 0; window.scrollTo(0, 0);
   startTimer();
 }
 
@@ -227,15 +229,98 @@ function finale() {
       <form id="scoreForm"><label for="pname">Put your name on the board</label><div class="row"><input id="pname" maxlength="30" placeholder="Your name" required autocomplete="nickname"><button type="submit" class="small">Post my score</button></div><p id="postStatus" role="status"></p></form>
       <ol id="leaders"><li class="muted">Loading the leaderboard…</li></ol></div>
     <div class="row-btns"><button class="big" id="share">Share my score 📣</button><button class="big alt" id="again">Play again 🔁</button></div>
+    <button class="big farewell-btn" id="farewell">One last thing… 🌅</button>
     <p id="shareStatus" role="status"></p>`;
   document.getElementById('again').onclick = intro;
   document.getElementById('share').onclick = () => share(title);
   document.getElementById('scoreForm').onsubmit = postScore;
+  document.getElementById('farewell').onclick = tribute;
+  window.scrollTo(0, 0);
   loadLeaders();
 }
 
+/* ---------------- Tribute: In Loving Memory of Zeus ---------------- */
+// Edit this message to make it your own.
+const TRIBUTE = {
+  title: 'In Loving Memory of Zeus',
+  subtitle: 'King of the Gods · Party Poodle of Miami · Forever our good boy',
+  dates: '', // e.g. '2012 – 2025'
+  message: 'Zeus, thank you for every nap in complete silence, every happy-feet tap dance, and every time you stood between me and the world. You made every day a party. Run free, my sweet boy. We’ll play again someday.',
+  signoff: 'Love always, Mom',
+};
+
+function tribute() {
+  stopTimer(); mood = 'idle';
+  const sunsetSky = `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b4f"/><stop offset=".45" stop-color="#b8487a"/><stop offset=".75" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ffd59a"/></linearGradient>
+      <radialGradient id="sunglow"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#ffcf7a" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>`;
+  const skyline = [[40, 300, 60], [110, 270, 50], [170, 290, 70], [250, 250, 45], [300, 280, 60], [520, 260, 55], [580, 290, 70], [660, 250, 50], [720, 280, 60]]
+    .map(b => `<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${340 - b[1]}" fill="#5a2d5e" opacity=".55"/>`).join('');
+  stage.innerHTML = `<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Zeus turns young again and trots off into a Miami sunset">
+    ${sunsetSky}<rect width="800" height="520" fill="url(#dusk)"/>
+    ${[[90, 60], [220, 40], [380, 30], [520, 55], [680, 35], [760, 90]].map((s, k) => spark(s[0], s[1], .45, '#fff', k * .5)).join('')}
+    <circle cx="560" cy="300" r="140" fill="url(#sunglow)"/><circle cx="560" cy="300" r="62" fill="#ffe3a3"/>
+    <g filter="url(#soft)">${skyline}${puff(80, 150, 1.1, '#ffd6e0')}${puff(470, 120, 1.3, '#ffe0d2')}${puff(640, 180, .9, '#ffd6e0')}</g>
+    <rect y="338" width="800" height="70" fill="#7a3f7a" opacity=".55"/><rect y="338" width="800" height="70" fill="#ffb08a" opacity=".25"/>
+    <path d="M520 345 h80 M500 360 h120 M530 378 h60" stroke="#ffe3a3" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <rect y="405" width="800" height="115" fill="#e9b98a"/><path d="M0 405 H800" stroke="${O}" stroke-width="2" opacity=".4"/>
+    ${palm(40, 470, .6)}${palm(770, 480, .7, true)}
+    ${sakura({ x: 140, y: 470, s: .62, pose: 'stand', outfit: 'black', shadow: true, cls: 'bob2' })}
+    ${zeus({ x: 250, y: 478, s: .34, flip: false, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: 'bob2' })}
+    <g class="ascend">
+      <g class="oldZeus">${zeus({ x: 420, y: 478, s: .62, gray: 1, cls: 'bob', tap: false })}</g>
+      <g class="youngZeus">${zeus({ x: 420, y: 478, s: .62, gray: 0, cls: 'bob', tap: false })}</g>
+      <g class="glow">${[[440, 360], [520, 340], [470, 300], [560, 380], [400, 330]].map((p, k) => spark(p[0], p[1], .8, '#fff8d6', k * .3)).join('')}</g>
+    </g>
+    <g class="pawtrail">${[[500, 398], [516, 380], [530, 362], [542, 345], [552, 330], [560, 316]].map((p, k) => `<g transform="translate(${p[0]} ${p[1]}) rotate(40) scale(${(1 - k * .12).toFixed(2)})" style="animation-delay:${(6.5 + k * .5).toFixed(2)}s" class="paw"><circle r="5" fill="#fff" opacity=".85"/><circle cx="-6" cy="-7" r="2.5" fill="#fff" opacity=".85"/><circle cx="0" cy="-9" r="2.5" fill="#fff" opacity=".85"/><circle cx="6" cy="-7" r="2.5" fill="#fff" opacity=".85"/></g>`).join('')}</g>
+  </svg>`;
+  muteButton();
+  Sound.lullaby();
+  panel.innerHTML = `<div class="memorial">
+      <p class="kicker">Thank you for playing</p>
+      <h1 class="mem-title">${esc(TRIBUTE.title)}</h1>
+      ${TRIBUTE.dates ? `<p class="mem-dates">${esc(TRIBUTE.dates)}</p>` : ''}
+      <p class="mem-sub">${esc(TRIBUTE.subtitle)}</p>
+      <blockquote>${esc(TRIBUTE.message)}<cite>${esc(TRIBUTE.signoff)}</cite></blockquote>
+      <p class="mem-zazu">🐾 Zazu says she’ll keep his spot on the bed warm.</p>
+    </div>
+    <div class="board memwall"><h3>🌈 Share a memory of Zeus</h3>
+      <form id="memForm"><label for="mname">Your name</label><input id="mname" maxlength="40" required autocomplete="nickname">
+        <label for="mtext">Your favorite memory</label><textarea id="mtext" maxlength="500" rows="3" required placeholder="The time Zeus…"></textarea>
+        <button type="submit" class="small">Add to the memory wall</button><p id="memStatus" role="status"></p></form>
+      <ul id="memories"><li class="muted">Loading memories…</li></ul></div>
+    <div class="row-btns"><button class="big alt" id="replayBye">Watch again 🌅</button><button class="big" id="again2">Play again 🔁</button></div>`;
+  document.getElementById('memForm').onsubmit = postMemory;
+  document.getElementById('replayBye').onclick = tribute;
+  document.getElementById('again2').onclick = intro;
+  panel.scrollTop = 0; window.scrollTo(0, 0);
+  loadMemories();
+}
+
+async function loadMemories() {
+  const ul = document.getElementById('memories'); if (!ul) return;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/zeus_memories?select=name,memory,created_at&order=created_at.desc&limit=100`, { headers });
+    if (!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    ul.innerHTML = rows.length ? rows.map(x => `<li><p>${esc(x.memory)}</p><span>— ${esc(x.name)}</span></li>`).join('')
+      : '<li class="muted">No memories yet. Be the first to share one.</li>';
+  } catch { ul.innerHTML = '<li class="muted">The memory wall opens on the live website.</li>'; }
+}
+async function postMemory(e) {
+  e.preventDefault();
+  const f = e.target, st = document.getElementById('memStatus');
+  const name = document.getElementById('mname').value.trim(), memory = document.getElementById('mtext').value.trim();
+  if (!name || !memory) return;
+  f.querySelector('button').disabled = true; st.textContent = 'Saving…';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/zeus_memories`, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ name, memory }) });
+    if (!r.ok) throw new Error(r.status);
+    f.reset(); st.textContent = 'Thank you. Your memory is on the wall. 💛'; loadMemories();
+  } catch { st.textContent = 'Couldn’t save that here. It works on the live website.'; }
+  f.querySelector('button').disabled = false;
+}
+
 /* ---------------- Leaderboard (Supabase) ---------------- */
-const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' };
 async function loadLeaders(mine) {
   const ol = document.getElementById('leaders'); if (!ol) return;
   try {
