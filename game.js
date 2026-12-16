@@ -1,4 +1,4 @@
-/* The Zeus Show — a 10-question game show. Zeus grays a little with every question. */
+/* For the Love of Zeus — a family game show. Zeus grays a little with every question. */
 const QUESTIONS = [
   { cat: 'Original Name', q: 'What was Zeus’s original name before he officially became the King of the Gods?', a: ['Sir Fluffington the Third', 'Nickel', 'Dog Boy (Uncle David’s suggestion)', 'Zazu Senior'], c: 1 },
   { cat: 'Favorite Uncle', q: 'Who is Zeus’s favorite uncle?', a: ['Uncle Luke', 'Uncle Terry', 'Uncle Sam', 'Uncle Orvil… (never mind, we do not know that man)'], c: 1 },
@@ -160,7 +160,7 @@ function intro() {
   i = 0; score = 0; mood = 'idle'; stopTimer();
   timerSecs = +(store.get('zeusTimer') || 0);
   drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
-  panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>The Zeus Show</h1>
+  panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>For the Love of Zeus</h1>
     <p class="lead">Hosted by Sakura (aka Mom), with special guest Zazu, Zeus’s little sister. Fifteen questions plus two bonus rounds. How well do you <em>really</em> know the King of the Gods?</p>
     <p class="note">Heads up: every question takes a toll. Zeus starts out young and brown, and he gets a little grayer each round.</p>
     <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
@@ -237,7 +237,7 @@ function finale() {
   panel.innerHTML = `<p class="kicker">Final results</p><h1>${score} out of ${QUESTIONS.length}</h1>
     <p class="rank">👑 ${esc(title)}</p><p class="lead">${esc(line)}</p>
     <p class="note">Seventeen questions later, Zeus is officially a silver fox. Distinguished. Dignified. Still terrified of the vacuum.</p>
-    <div class="board"><h3>🏆 Zeus Show Leaderboard</h3>
+    <div class="board"><h3>🏆 Leaderboard</h3>
       <form id="scoreForm"><label for="pname">Put your name on the board</label><div class="row"><input id="pname" maxlength="30" placeholder="Your name" required autocomplete="nickname"><button type="submit" class="small">Post my score</button></div><p id="postStatus" role="status"></p></form>
       <ol id="leaders"><li class="muted">Loading the leaderboard…</li></ol></div>
     <div class="row-btns"><button class="big" id="share">Share my score 📣</button><button class="big alt" id="again">Play again 🔁</button></div>
@@ -363,9 +363,9 @@ async function postScore(e) {
 async function share(title) {
   const st = document.getElementById('shareStatus');
   const onWeb = /^https?:$/.test(location.protocol) && !/claude(usercontent)?\./.test(location.hostname);
-  const text = `I scored ${score}/${QUESTIONS.length} on The Zeus Show and I'm officially "${title}"! 🐩👑 Think you know Zeus better than me?`;
+  const text = `I scored ${score}/${QUESTIONS.length} on For the Love of Zeus and I'm officially "${title}"! 🐩👑 Think you know Zeus better than me?`;
   const url = onWeb ? location.origin + location.pathname : '';
-  try { if (navigator.share) { await navigator.share({ title: 'The Zeus Show', text, url: url || undefined }); st.textContent = 'Shared! Zeus is now famous.'; return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title: 'For the Love of Zeus', text, url: url || undefined }); st.textContent = 'Shared! Zeus is now famous.'; return; } } catch (err) { if (err && err.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url ? `${text} ${url}` : text); st.textContent = 'Copied! Paste it in a text or group chat.'; return; } catch { }
   st.innerHTML = `Copy this and send it:<textarea readonly rows="3">${esc(url ? `${text} ${url}` : text)}</textarea>`;
 }
