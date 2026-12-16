@@ -35,7 +35,9 @@ function zeus(o = {}) {
 
   const capeSvg = cape ? `<g class="flutter"><path d="M48 -150 C 5 -165 -60 -150 -125 -70 Q -108 -58 -92 -72 Q -78 -52 -60 -68 Q -44 -52 -28 -70 C 0 -100 30 -122 62 -136 Z" fill="url(#capeG)" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-40 -110 l14 -2 -8 14 12 -1 -22 24 6 -18 -11 1z" fill="#ffd23f"/></g>` : '';
 
-  const tail = `<g class="wag"><path d="M-68 -118 Q -95 -135 -100 -165" stroke="${O}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M-68 -118 Q -95 -135 -100 -165" stroke="${coat}" stroke-width="7" fill="none" stroke-linecap="round"/>${cloud([[-102, -176, 18], [-116, -183, 12], [-89, -188, 12], [-104, -196, 13]], sp[0])}</g>`;
+  // tail: darker chocolate (pups pass a solid colour)
+  const tailC = o.patch ? o.patch : mix('#4a2a17', '#6f6b68', g), tailStick = o.patch ? coat : mix('#5c3520', '#7a7672', g);
+  const tail = `<g class="wag"><path d="M-68 -118 Q -95 -135 -100 -165" stroke="${O}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M-68 -118 Q -95 -135 -100 -165" stroke="${tailStick}" stroke-width="7" fill="none" stroke-linecap="round"/>${cloud([[-102, -176, 18], [-116, -183, 12], [-89, -188, 12], [-104, -196, 13]], tailC)}</g>`;
 
   const legs = leg(-55, shade, 'legA') + leg(-27, shade, 'legB') + leg(30, coat, 'legB') + leg(58, coat, 'legA');
   const body = cloud([[-62, -104, 32], [-32, -124, 36], [4, -126, 36], [38, -114, 34], [50, -88, 28], [-48, -78, 30], [-12, -78, 34], [24, -80, 30], [-80, -114, 22]], coat);

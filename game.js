@@ -147,6 +147,7 @@ function drawStage(gray, opts = {}) {
     ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
     ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
     <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
+    <text x="468" y="280" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#ffd23f" stroke="#21123a" stroke-width="4" paint-order="stroke">Zeus</text>
     ${mood === 'happy' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
     ${burst ? `<g transform="translate(620 150) rotate(8) scale(.85)"><g class="pop"><polygon points="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, r = k % 2 ? 46 : 70; return `${(Math.cos(a) * r * 1.6).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ')}" fill="${burstColor}" stroke="${O}" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="32" fill="#fff" stroke="${O}" stroke-width="4" paint-order="stroke">${burst}</text></g></g>` : ''}
   </svg>
