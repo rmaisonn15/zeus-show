@@ -245,8 +245,9 @@ const TRIBUTE = {
   title: 'In Loving Memory of Zeus',
   subtitle: 'King of the Gods · Party Poodle of Miami · Forever our good boy',
   dates: 'February 10, 2012 – December 19, 2025',
-  message: 'Zeus, thank you for every nap in complete silence, every happy-feet tap dance, and every time you stood between me and the world. You made every day a party. Run free, my sweet boy. We’ll play again someday.',
-  signoff: 'Love always, Mom',
+  message: '', // your message, shown on the card
+  signoff: '', // e.g. 'With love, [your name]'
+  dedication: '', // e.g. 'Made for Sakura, in loving memory of Zeus'
 };
 
 function tribute() {
@@ -280,8 +281,9 @@ function tribute() {
       <h1 class="mem-title">${esc(TRIBUTE.title)}</h1>
       ${TRIBUTE.dates ? `<p class="mem-dates">${esc(TRIBUTE.dates)}</p>` : ''}
       <p class="mem-sub">${esc(TRIBUTE.subtitle)}</p>
-      <blockquote>${esc(TRIBUTE.message)}<cite>${esc(TRIBUTE.signoff)}</cite></blockquote>
+      ${TRIBUTE.message ? `<blockquote>${esc(TRIBUTE.message)}${TRIBUTE.signoff ? `<cite>${esc(TRIBUTE.signoff)}</cite>` : ''}</blockquote>` : ''}
       <p class="mem-zazu">🐾 Zazu says she’ll keep his spot on the bed warm.</p>
+      ${TRIBUTE.dedication ? `<p class="mem-dedication">${esc(TRIBUTE.dedication)}</p>` : ''}
     </div>
     <div class="board memwall"><h3>🌈 Share a memory of Zeus</h3>
       <form id="memForm"><label for="mname">Your name</label><input id="mname" maxlength="40" required autocomplete="nickname">

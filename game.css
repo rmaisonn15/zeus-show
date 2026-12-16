@@ -73,6 +73,7 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
 .memorial blockquote { margin: 18px auto; max-width: 34em; font-size: 1.15rem; line-height: 1.6; font-style: italic; }
 .memorial cite { display: block; margin-top: 10px; font: 600 1.05rem Fredoka, sans-serif; font-style: normal; color: #ffe3a3; }
 .mem-zazu { opacity: .8; }
+.mem-dedication { margin-top: 18px; font: 600 .95rem Fredoka, sans-serif; color: #ffd59a; opacity: .9; }
 .memwall label { margin-top: 8px; }
 .memwall input, .memwall textarea { width: 100%; font: 16px Nunito, sans-serif; padding: 10px 14px; border-radius: 14px; border: 2px solid #fff; background: #fff; color: #2e1a52; }
 .memwall input { min-height: 48px; }
