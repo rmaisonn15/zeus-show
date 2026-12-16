@@ -10,7 +10,7 @@ const QUESTIONS = [
   { cat: 'Signature Move', q: 'What is Zeus’s go-to move when he wants your undivided attention right now?', a: ['The dramatic side-eye and huff', 'Sending Zazu in as a decoy', 'Sitting completely still and staring into your soul', 'Tap dancing with his happy feet'], c: 3 },
   { cat: 'Most Annoying Habit', shades: true, q: 'Even the King of the Gods has a habit that tests everyone’s patience — what is the most annoying thing about Zeus?', a: ['Barking at the doorbell on TV', 'Devising an escape plan to get around the gate and framing Zazu for it', 'Playing the Grandma game', 'Tattling on Zazu for things he did'], c: 2 },
   { cat: 'Signature Superpower', shades: true, q: 'What can Zeus do that no one else can?', a: ['Capture your heart instantly', 'Get his grandma to do what he wants', 'The earthquake', 'Bark in three different octaves'], c: 0 },
-  { cat: 'Favorite Cousin', q: 'Who is Zeus’s favorite cousin?', a: ['Mr. Darcy', 'One of Uncle Sean’s 7 kids', 'Scooby Doo', 'Evie (she doesn’t even know it)', 'Brielle and Aria'], c: 3 },
+  { cat: 'Favorite Cousin', q: 'Who is Zeus’s favorite cousin?', a: ['One of Uncle Sean’s 7 kids', 'Scooby Doo', 'Evie (she doesn’t even know it)', 'Brielle and Aria'], c: 2 },
   { cat: 'Favorite Uncle', q: 'Who is Zeus’s favorite uncle?', a: ['Uncle Luke', 'Uncle Terry', 'Uncle Sam', 'Uncle Orvil… (never mind, we do not know that man)'], c: 1 },
   { cat: 'Famous Haircut', q: 'What is the name of Zeus’s famous haircut?', a: ['The Dominican blowout', 'A fade', 'A mohawk', 'A zero'], c: 0 },
   { cat: 'Spirit Animal', q: 'Which animal was Zeus most often compared to?', a: ['An intimidating lion', 'An angry bull', 'A ferocious grizzly bear', 'A vicious snake'], c: 2 },
@@ -164,7 +164,7 @@ function intro() {
     <p class="note">Heads up: every question takes a toll. Zeus starts out young and brown, and he gets a little grayer each round.</p>
     <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
     <button class="big" id="go">Start the show 🎤</button>
-    <p class="keys">Hosting on a TV? Press A–E (or 1–5) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
+    <p class="keys">Hosting on a TV? Press A–D (or 1–4) to answer and Enter for the next question. Tap 🔊 to turn sound on or off.</p>`;
   panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     timerSecs = +b.dataset.t; store.set('zeusTimer', String(timerSecs));
     panel.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
