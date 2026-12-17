@@ -243,7 +243,7 @@ const HALFTIME = [ // to add a video later: { video: 'videos/clip.mp4', cap: '�
   { src: 'photos/05.jpg', alt: 'Zeus napping on the couch', cap: 'Napping in complete silence. Please hold all applause.' },
   { src: 'photos/06.jpg', alt: 'Zeus sprawled across the pillows', cap: 'Professional napper. Currently off the clock.' },
   { src: 'photos/07.jpg', alt: 'Zeus asleep on a pile of laundry', cap: 'Clean laundry? You mean my second bed.' },
-  { src: 'photos/08.jpg', alt: 'Zeus sharing the bed with a cat', cap: 'Keep your friends close and your enemies… on the same bed?' },
+  { src: 'photos/08.jpg', alt: 'Zeus sharing the bed with Pops the cat', cap: 'Me and Pops. Keep your friends close and your cats closer.' },
   { src: 'photos/09.jpg', alt: 'Zeus sitting in an open suitcase', cap: 'Pack me first. I’m not asking.' },
   { src: 'photos/10.jpg', alt: 'Zeus and Zazu on the couch', cap: 'Me and my little sister Zazu. She gets the sunny spot… this time.' },
   { src: 'photos/11.jpg', alt: 'Zeus cuddling Zazu', cap: 'Big brother duty: always on.' },
