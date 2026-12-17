@@ -117,7 +117,7 @@ const Sound = {
 function muteButton() {
   const b = document.createElement('button'); b.className = 'mute'; b.setAttribute('aria-label', 'Sound on or off');
   const paint = () => { b.textContent = Sound.muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(!Sound.muted)); };
-  b.onclick = e => { e.stopPropagation(); Sound.muted = !Sound.muted; store.set('zeusMuted', Sound.muted ? '1' : '0'); paint(); if (songBus) songBus.gain.value = Sound.muted ? 0 : .9; if (!Sound.muted) Sound.ding(); };
+  b.onclick = e => { e.stopPropagation(); Sound.muted = !Sound.muted; store.set('zeusMuted', Sound.muted ? '1' : '0'); paint(); if (songBus) songBus.gain.value = Sound.muted ? 0 : .7; if (!Sound.muted) Sound.ding(); };
   paint(); stage.appendChild(b);
 }
 
@@ -283,28 +283,52 @@ const SONG = [ // [lyric, melody phrase, chord for bar 1, chord for bar 2]
 ];
 const LINE = 8 * BEAT, SONG_LEN = SONG.length * LINE + 2;
 const NOTE = n => { const m = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + (n[1] === '#' ? 1 : 0), o = +n[n.length - 1]; return 440 * Math.pow(2, (m + 12 * (o + 1) - 69) / 12); };
-const CHORDS = { C: ['C3', ['C4', 'E4', 'G4']], Am: ['A2', ['A3', 'C4', 'E4']], F: ['F2', ['F3', 'A3', 'C4']], G: ['G2', ['G3', 'B3', 'D4']] };
+// Pop / R&B production: Rhodes-style 7th chords, 808 bass, syncopated kick, claps on 2 & 4, swung hats, a "vocal" synth lead.
+const CHORDS = { C: ['C2', ['C4', 'E4', 'G4', 'B4']], Am: ['A1', ['A3', 'C4', 'E4', 'G4']], F: ['F1', ['F3', 'A3', 'C4', 'E4']], G: ['G1', ['G3', 'B3', 'D4', 'F4']] };
 
 function scheduleSong(c, bus, t0) {
-  const osc = (f, t, d, type, vol, f2) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(bus); o.start(t); o.stop(t + d + .05); };
-  const nb = c.createBuffer(1, c.sampleRate * .2, c.sampleRate), nd = nb.getChannelData(0); for (let k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
-  const noise = (t, d, vol, type, freq) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t + d + .02); };
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(bus);
+  const out = comp;
+  const env = (node, t, a, peak, d) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); node.connect(g); return g; };
+  const osc = (type, f, t, d, vol, a = .01, f2 = null) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + Math.min(d, .25)); env(o, t, a, vol, d).connect(out); o.start(t); o.stop(t + d + .05); return o; };
+  const nb = c.createBuffer(1, c.sampleRate * .4, c.sampleRate), nd = nb.getChannelData(0); for (let k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+  const noise = (t, d, vol, type, freq, q = 1) => { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = nb; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); env(f, t, .002, vol, d).connect(out); s.start(t); s.stop(t + d + .02); };
+  const kick = t => { osc('sine', 150, t, .32, .9, .003, 42); noise(t, .02, .2, 'lowpass', 2500); };
+  const clap = (t, v = .45) => { [0, .011, .022].forEach(o => noise(t + o, .03, v * .7, 'bandpass', 1400, 1.2)); noise(t + .03, .22, v, 'bandpass', 1200, .8); };
+  const hat = (t, v) => noise(t, .035, v, 'highpass', 8500);
+  const rhodes = (n, t, d, v) => { const f = NOTE(n); osc('sine', f, t, d, v, .008); osc('sine', f * 1.003, t, d * .8, v * .5, .008); osc('triangle', f * 2, t, .25, v * .25, .004); };
+  const bass808 = (n, t, d, v = .55) => { const f = NOTE(n); osc('sine', f * 1.06, t, d, v, .005, f); osc('triangle', f * 2, t, Math.min(d, .25), v * .18, .005); };
+  const lead = (f, t, d, bright) => { // breathy "vocal" synth with vibrato
+    const o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.setValueAtTime(f * .985, t); o.frequency.exponentialRampToValueAtTime(f, t + .06); o2.frequency.setValueAtTime(f * 2, t);
+    lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .012, t + Math.min(d, .4)); lfo.connect(lg); lg.connect(o.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = bright ? 2600 : 1700; lp.Q.value = 2;
+    o.connect(lp); const g2 = c.createGain(); g2.gain.value = .12; o2.connect(g2).connect(lp);
+    env(lp, t, .035, bright ? .16 : .13, d).connect(out);
+    [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + d + .05); });
+  };
   SONG.forEach(([, ph, c1, c2], li) => {
-    const ls = t0 + li * LINE;
+    const ls = t0 + li * LINE, chorus = 'CDT'.includes(ph), intro = ph === 'X';
     [c1, c2].forEach((ch, bar) => {
-      const bs = ls + bar * 4 * BEAT, [root, tri] = CHORDS[ch];
-      for (let bt = 0; bt < 4; bt++) {
-        const t = bs + bt * BEAT;
-        if (bt % 2 === 0) { osc(150, t, .14, 'sine', .55, 45); osc(NOTE(root), t, .45, 'triangle', .22); } // kick + bass
-        else { noise(t, .12, .22, 'bandpass', 1800); osc(NOTE(root) * 1.5, t, .3, 'triangle', .12); }        // snare + bass walk
-        noise(t + BEAT / 2, .04, .06, 'highpass', 7000); noise(t, .03, .04, 'highpass', 8000);              // hats
-        tri.forEach(n => osc(NOTE(n), t + BEAT / 2, .18, 'square', .025));                                   // offbeat stabs
-      }
+      const bs = ls + bar * 4 * BEAT, [root, voicing] = CHORDS[ch];
+      // keys: syncopated Rhodes hits (1, and-of-2, 4)
+      [[0, 1.4], [1.5, 1.2], [3, .9]].forEach(([b, d]) => voicing.forEach(n => rhodes(n, bs + b * BEAT, d, chorus ? .05 : .045)));
+      if (intro) { hat(bs + 2 * BEAT, .05); return; }
+      // drums
+      [0, 1.75, 2.5].forEach(b => kick(bs + b * BEAT));
+      [1, 3].forEach(b => clap(bs + b * BEAT, chorus ? .55 : .42));
+      for (let e = 0; e < 8; e++) { const sw = e % 2 ? .08 : 0; hat(bs + (e / 2 + sw) * BEAT, e % 2 ? .05 : .085); }
+      if (bar === 1) [3.5, 3.667, 3.833].forEach(b => hat(bs + b * BEAT, .06));            // little hi-hat roll
+      // 808 bass: root on 1, octave pop on and-of-2, pickup on 4
+      const oct = root.replace(/\d/, d => +d + 1);
+      bass808(root, bs, 1.4); bass808(oct, bs + 1.5 * BEAT, .45, .35); bass808(root, bs + 3 * BEAT, .8, .45);
     });
     let t = ls;
-    PHRASES[ph].forEach(([n, d]) => { if (n !== 'R') { const f = NOTE(n); osc(f, t, d * BEAT * .92, 'triangle', .16); osc(f * 2, t, d * BEAT * .6, 'sine', .035); } t += d * BEAT; });
+    PHRASES[ph].forEach(([n, d]) => { if (n !== 'R') lead(NOTE(n), t, d * BEAT * .95, chorus); t += d * BEAT; });
+    if (chorus) { let t2 = ls; PHRASES[ph].forEach(([n, d]) => { if (n !== 'R') osc('sine', NOTE(n) * 2, t2, d * BEAT * .8, .03, .02); t2 += d * BEAT; }); } // sparkle double
   });
-  const end = t0 + SONG.length * LINE; ['C4', 'E4', 'G4', 'C5'].forEach(n => osc(NOTE(n), end, 1.6, 'triangle', .1)); osc(NOTE('C3'), end, 1.6, 'triangle', .2); noise(end, 1.2, .2, 'highpass', 5000);
+  const end = t0 + SONG.length * LINE;
+  ['C4', 'E4', 'G4', 'B4', 'D5'].forEach(n => rhodes(n, end, 2.6, .06)); bass808('C2', end, 2.2); clap(end, .5); noise(end, 1.6, .18, 'highpass', 6000);
 }
 
 let htIdx = 0, htTick = null, htPlaying = true, htBase = 0, htBaseT = 0, songBus = null, songT0 = 0, fbStart = 0, fbPaused = 0, fbAt = 0;
@@ -344,7 +368,7 @@ function startSong() {
   const c = Sound.ac();
   fbStart = performance.now(); fbPaused = 0;
   if (c) {
-    songBus = c.createGain(); songBus.gain.value = Sound.muted ? 0 : .9; songBus.connect(c.destination);
+    songBus = c.createGain(); songBus.gain.value = Sound.muted ? 0 : .7; songBus.connect(c.destination);
     songT0 = c.currentTime + .15; scheduleSong(c, songBus, songT0);
     if (c.state !== 'running') { // the browser hasn't allowed sound yet: lyrics and photos still run, offer a tap to start the music
       songBus.disconnect(); songBus = null;
