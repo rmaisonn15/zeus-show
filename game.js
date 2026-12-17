@@ -463,4 +463,5 @@ document.addEventListener('keydown', e => {
 });
 stage.addEventListener('click', e => { const z = e.target.closest('.tap'); if (z) { z.classList.remove('boing'); void z.getBBox(); z.classList.add('boing'); Sound.bark(); } });
 
-intro();
+// Preview shortcut: add #halftime to the link to jump straight to the halftime show
+if (location.hash === '#halftime') { intro(); i = HALFTIME_AFTER; answered = true; halftime(); } else intro();
