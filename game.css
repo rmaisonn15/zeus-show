@@ -222,3 +222,19 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
   .oldZeus, .pawtrail, .glow { display: none; }
   .youngZeus, .memorial, .skyFace { opacity: 1 !important; }
 }
+
+/* Halftime show */
+.ht { position: absolute; inset: 0; overflow: hidden; background: #120a24; }
+.ht-bg { position: absolute; inset: -30px; background: center / cover no-repeat; filter: blur(22px) brightness(.45) saturate(1.2); transition: background-image .6s; }
+.ht-frame { position: absolute; left: 50%; top: 50%; height: 82%; aspect-ratio: 3 / 4; transform: translate(-50%, -50%); border: 5px solid var(--gold); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 3px #7a0f22, 0 18px 40px rgba(0, 0, 0, .5); background: #000; }
+.ht-frame img, .ht-frame video { width: 100%; height: 100%; object-fit: cover; display: block; animation: kenburns 5s ease-out both; }
+.ht-sound { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); min-height: 40px; padding: 0 14px; border-radius: 99px; border: 2px solid #fff; background: rgba(0, 0, 0, .6); color: #fff; font: 600 .9rem Fredoka, sans-serif; cursor: pointer; }
+.ht-badge { position: absolute; top: 12px; left: 12px; padding: 6px 14px; border-radius: 99px; background: var(--gold); color: #2e1a52; font: 700 clamp(.7rem, 2.2vw, 1rem) Fredoka, sans-serif; letter-spacing: .04em; box-shadow: 0 4px 0 #0c0618; animation: pulse 1.6s ease-in-out infinite; }
+.ht-sponsor { position: absolute; top: 50px; left: 16px; font: 600 clamp(.6rem, 1.8vw, .85rem) Fredoka, sans-serif; color: #ffd23f; opacity: .85; }
+.ht-cap { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); max-width: 90%; padding: 6px 14px; border-radius: 12px; background: rgba(0, 0, 0, .65); color: #fff; font: 600 clamp(.75rem, 2.4vw, 1.1rem) Fredoka, sans-serif; text-align: center; }
+.ht-now { font: 600 1.2rem Fredoka, sans-serif; color: #ffe3a3; min-height: 2.6em; }
+.ht-ctrl { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
+.ht-ctrl .small { min-width: 48px; }
+#htcount { margin-left: 6px; font: 600 1rem Fredoka, sans-serif; opacity: .8; }
+@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
+@media (max-width: 600px) { .ht-sponsor { display: none; } }

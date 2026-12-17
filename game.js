@@ -81,7 +81,7 @@ const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_A
 const stage = document.getElementById('stage');
 const panel = document.getElementById('panel');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let i = 0, score = 0, answered = false, mood = 'idle', timerSecs = 0, timerId = null;
+let nb0 = '', i = 0, score = 0, answered = false, mood = 'idle', timerSecs = 0, timerId = null;
 
 const outfitFor = n => n < 4 ? 'famu' : n < 8 ? 'corporate' : 'black';
 const shadesFor = n => !!(QUESTIONS[n] && QUESTIONS[n].shades);
@@ -106,6 +106,11 @@ const Sound = {
   },
   ding() { this.tone(988, 0, .35, 'sine', .3); this.tone(1319, .12, .6, 'sine', .3); this.tone(1976, .12, .5, 'sine', .08); },
   buzz() { this.tone(150, 0, .55, 'sawtooth', .18); this.tone(155, 0, .55, 'square', .08); },
+  groove() { // light, bouncy halftime loop (2-second bar)
+    [[0, 131], [.5, 165], [1, 196], [1.5, 165]].forEach(([t, f]) => this.tone(f, t, .35, 'triangle', .1));
+    [[.25, 523], [.75, 659], [1.25, 784], [1.75, 659]].forEach(([t, f]) => this.tone(f, t, .15, 'sine', .05));
+    [0, .5, 1, 1.5].forEach(t => this.noise(t + .25, .05, .05, 'highpass', 6000));
+  },
   bark() { [0, .2].forEach(t => { this.tone(520, t, .13, 'square', .12, 230); this.noise(t, .1, .25, 'bandpass', 900); }); },
   tick() { this.tone(1500, 0, .05, 'square', .06); },
   drumroll() { for (let k = 0; k < 34; k++) this.noise(k * .05, .06, .08 + k * .006, 'bandpass', 380); },
@@ -161,6 +166,7 @@ function drawStage(gray, opts = {}) {
 
 /* ---------------- Game flow ---------------- */
 function intro() {
+  stopHalftime();
   i = 0; score = 0; mood = 'idle'; stopTimer();
   timerSecs = +(store.get('zeusTimer') || 0);
   drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
@@ -223,7 +229,72 @@ function pick(k) {
     ${right ? '' : `<p class="answer">The answer was <b>${LETTERS[Q.c]}) ${esc(Q.a[Q.c])}</b>.</p>`}
     <p class="quip">🐾 ${esc(QUIPS[i][right ? 0 : 1])}</p>
     <button class="big" id="next">${last ? 'See your results 🏆' : 'Next question ➜'}</button>`;
-  const nb = document.getElementById('next'); nb.onclick = () => { i++; last ? drumroll() : ask(); }; nb.focus({ preventScroll: true });
+  if (i + 1 === HALFTIME_AFTER) nb0 = '🎉 Halftime show ➜';
+  const nb = document.getElementById('next'); if (nb0) { nb.textContent = nb0; nb0 = ''; } nb.onclick = () => { i++; last ? drumroll() : i === HALFTIME_AFTER ? halftime() : ask(); }; nb.focus({ preventScroll: true });
+}
+
+/* ---------------- Halftime show: real photos of Zeus ---------------- */
+const HALFTIME_AFTER = 8; // plays after question 8, while Mom changes outfits
+const HALFTIME = [ // to add a video later: { video: 'videos/clip.mp4', cap: '…' }
+  { src: 'photos/01.jpg', alt: 'Zeus in a blue bandana', cap: 'Bandana on. Ready for my close-up.' },
+  { src: 'photos/02.jpg', alt: 'Zeus sitting in the driver’s seat of a car', cap: 'Valet? No thanks. I’ll drive myself.' },
+  { src: 'photos/03.jpg', alt: 'Zeus glowing purple on an orange rug', cap: 'My album cover era. Coming soon to all streaming platforms.' },
+  { src: 'photos/04.jpg', alt: 'Zeus beside an “I love you so much” card', cap: 'I love you… so much. Yes, I mean you.' },
+  { src: 'photos/05.jpg', alt: 'Zeus napping on the couch', cap: 'Napping in complete silence. Please hold all applause.' },
+  { src: 'photos/06.jpg', alt: 'Zeus sprawled across the pillows', cap: 'Professional napper. Currently off the clock.' },
+  { src: 'photos/07.jpg', alt: 'Zeus asleep on a pile of laundry', cap: 'Clean laundry? You mean my second bed.' },
+  { src: 'photos/08.jpg', alt: 'Zeus sharing the bed with a cat', cap: 'Keep your friends close and your enemies… on the same bed?' },
+  { src: 'photos/09.jpg', alt: 'Zeus sitting in an open suitcase', cap: 'Pack me first. I’m not asking.' },
+  { src: 'photos/10.jpg', alt: 'Zeus and Zazu on the couch', cap: 'Me and my little sister Zazu. She gets the sunny spot… this time.' },
+  { src: 'photos/11.jpg', alt: 'Zeus cuddling Zazu', cap: 'Big brother duty: always on.' },
+  { src: 'photos/12.jpg', alt: 'Zeus and Zazu in the back seat of a car', cap: 'Road trip with Zazu. I call the window.' },
+  { src: 'photos/13.jpg', alt: 'Zeus in a Christmas scarf with his tongue out', cap: 'Holiday photoshoot, look one: tongue out. My signature.' },
+  { src: 'photos/14.jpg', alt: 'Zeus posing in front of the Christmas tree', cap: 'Look two: regal. As established.' },
+  { src: 'photos/15.jpg', alt: 'Zeus with his paws crossed in a Christmas scarf', cap: 'Final look: paws crossed, heart captured. That’s a wrap!' },
+];
+let htIdx = 0, htTimer = null, htBeat = null, htPlaying = true;
+function stopHalftime() { clearInterval(htTimer); clearInterval(htBeat); htTimer = htBeat = null; }
+function halftime() {
+  stopTimer(); stopHalftime(); htIdx = 0; htPlaying = true;
+  stage.innerHTML = `<div class="ht" role="img" aria-label="Halftime slideshow of photos of Zeus">
+      <div class="ht-bg" id="htbg"></div>
+      <div class="ht-frame" id="htframe"></div>
+      <div class="ht-badge">🎉 HALFTIME SHOW</div><div class="ht-sponsor">presented by Dentastix</div>
+      <div class="ht-cap" id="htcap"></div>
+    </div>`;
+  muteButton();
+  panel.innerHTML = `<p class="kicker">Halftime</p><h1>The Halftime Show</h1>
+    <p class="lead">Mom’s backstage getting changed, so let’s take a look back at some of my greatest moments.</p>
+    <p class="ht-now" id="htnow" aria-live="polite"></p>
+    <div class="ht-ctrl"><button class="small" id="htprev" aria-label="Previous photo">◀</button><button class="small" id="htplay" aria-label="Pause slideshow">❚❚</button><button class="small" id="htnext" aria-label="Next photo">▶</button><span id="htcount"></span></div>
+    <button class="big" id="next">Skip to the second half ➜</button>`;
+  document.getElementById('htprev').onclick = () => { htShow(htIdx - 1); htRestart(); };
+  document.getElementById('htnext').onclick = () => { htShow(htIdx + 1); htRestart(); };
+  document.getElementById('htplay').onclick = () => { htPlaying = !htPlaying; htRestart(); };
+  document.getElementById('next').onclick = () => { stopHalftime(); ask(); };
+  window.scrollTo(0, 0);
+  HALFTIME.forEach(p => { if (p.src) { const im = new Image(); im.src = p.src; } }); // preload
+  htShow(0); htRestart();
+  Sound.groove(); htBeat = setInterval(() => { if (htPlaying) Sound.groove(); }, 2000);
+}
+function htRestart() {
+  clearInterval(htTimer); htTimer = null;
+  const b = document.getElementById('htplay'); if (b) { b.textContent = htPlaying ? '❚❚' : '▶'; b.setAttribute('aria-label', htPlaying ? 'Pause slideshow' : 'Play slideshow'); }
+  if (htPlaying) htTimer = setInterval(() => { if (htIdx < HALFTIME.length - 1) htShow(htIdx + 1); else { htPlaying = false; htRestart(); } }, 4800);
+}
+function htShow(k) {
+  htIdx = Math.max(0, Math.min(HALFTIME.length - 1, k));
+  const p = HALFTIME[htIdx], frame = document.getElementById('htframe'); if (!frame) return;
+  frame.innerHTML = p.video
+    ? `<video src="${esc(p.video)}" playsinline muted autoplay loop></video><button class="ht-sound" type="button">🔊 Tap for sound</button>`
+    : `<img src="${esc(p.src)}" alt="${esc(p.alt || '')}">`;
+  const v = frame.querySelector('video'), sb = frame.querySelector('.ht-sound');
+  if (sb) sb.onclick = () => { v.muted = false; v.currentTime = 0; v.play(); sb.remove(); htPlaying = false; htRestart(); };
+  document.getElementById('htbg').style.backgroundImage = p.src ? `url("${p.src}")` : 'none';
+  document.getElementById('htcap').textContent = p.cap;
+  document.getElementById('htnow').textContent = `🐾 ${p.cap}`;
+  document.getElementById('htcount').textContent = `${htIdx + 1} / ${HALFTIME.length}`;
+  if (htIdx === HALFTIME.length - 1) document.getElementById('next').textContent = 'Start the second half ➜';
 }
 
 function drumroll() {
@@ -384,6 +455,7 @@ async function share(title) {
 /* ---------------- Keys & taps ---------------- */
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
+  if (document.getElementById('htframe') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { htShow(htIdx + (e.key === 'ArrowRight' ? 1 : -1)); htRestart(); return; }
   const key = e.key.toUpperCase();
   const k = 'ABCDE'.indexOf(key) >= 0 ? 'ABCDE'.indexOf(key) : '12345'.indexOf(key);
   if (k >= 0 && document.querySelector(`.opt[data-k="${k}"]:not(:disabled)`) && !answered) pick(k);
