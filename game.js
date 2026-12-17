@@ -106,11 +106,6 @@ const Sound = {
   },
   ding() { this.tone(988, 0, .35, 'sine', .3); this.tone(1319, .12, .6, 'sine', .3); this.tone(1976, .12, .5, 'sine', .08); },
   buzz() { this.tone(150, 0, .55, 'sawtooth', .18); this.tone(155, 0, .55, 'square', .08); },
-  groove() { // light, bouncy halftime loop (2-second bar)
-    [[0, 131], [.5, 165], [1, 196], [1.5, 165]].forEach(([t, f]) => this.tone(f, t, .35, 'triangle', .1));
-    [[.25, 523], [.75, 659], [1.25, 784], [1.75, 659]].forEach(([t, f]) => this.tone(f, t, .15, 'sine', .05));
-    [0, .5, 1, 1.5].forEach(t => this.noise(t + .25, .05, .05, 'highpass', 6000));
-  },
   bark() { [0, .2].forEach(t => { this.tone(520, t, .13, 'square', .12, 230); this.noise(t, .1, .25, 'bandpass', 900); }); },
   tick() { this.tone(1500, 0, .05, 'square', .06); },
   drumroll() { for (let k = 0; k < 34; k++) this.noise(k * .05, .06, .08 + k * .006, 'bandpass', 380); },
@@ -122,7 +117,7 @@ const Sound = {
 function muteButton() {
   const b = document.createElement('button'); b.className = 'mute'; b.setAttribute('aria-label', 'Sound on or off');
   const paint = () => { b.textContent = Sound.muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(!Sound.muted)); };
-  b.onclick = e => { e.stopPropagation(); Sound.muted = !Sound.muted; store.set('zeusMuted', Sound.muted ? '1' : '0'); paint(); if (!Sound.muted) Sound.ding(); };
+  b.onclick = e => { e.stopPropagation(); Sound.muted = !Sound.muted; store.set('zeusMuted', Sound.muted ? '1' : '0'); paint(); if (songBus) songBus.gain.value = Sound.muted ? 0 : .9; if (!Sound.muted) Sound.ding(); };
   paint(); stage.appendChild(b);
 }
 
@@ -252,10 +247,79 @@ const HALFTIME = [ // to add a video later: { video: 'videos/clip.mp4', cap: '�
   { src: 'photos/14.jpg', alt: 'Zeus posing in front of the Christmas tree', cap: 'Look two: regal. As established.' },
   { src: 'photos/15.jpg', alt: 'Zeus with his paws crossed in a Christmas scarf', cap: 'Final look: paws crossed, heart captured. That’s a wrap!' },
 ];
-let htIdx = 0, htTimer = null, htBeat = null, htPlaying = true;
-function stopHalftime() { clearInterval(htTimer); clearInterval(htBeat); htTimer = htBeat = null; }
+/* ---------------- Halftime song: "The Zeus Is Loose" (original, made in the browser) ---------------- */
+// Each line lasts one 2-bar phrase (8 beats at 120 bpm = 4 seconds).
+const SONG_TITLE = 'The Zeus Is Loose';
+const BEAT = 0.5;
+const PHRASES = {
+  A: [['E4', 1], ['E4', 1], ['G4', 1], ['A4', 1], ['G4', 1], ['E4', 1], ['D4', 1], ['C4', 1]],
+  B: [['E4', 1], ['E4', 1], ['G4', 1], ['A4', 1], ['C5', 1], ['B4', 1], ['A4', 1], ['G4', 1]],
+  C: [['C5', 1], ['C5', 1], ['A4', .5], ['A4', .5], ['C5', 1], ['D5', 1.5], ['C5', .5], ['A4', 1], ['G4', 1]],
+  D: [['F4', 1], ['A4', 1], ['C5', 1], ['D5', 1], ['E5', 1], ['D5', 1], ['C5', 2]],
+  E: [['A4', .5], ['A4', .5], ['A4', .5], ['G4', .5], ['A4', 1], ['C5', 1], ['B4', 1], ['A4', 1], ['R', 1], ['E5', 1]],
+  F: [['G4', 1], ['A4', 1], ['B4', 1], ['C5', 1], ['D5', 1], ['E5', 1], ['D5', 1], ['G4', 1]],
+  T: [['C5', 1], ['C5', 1], ['A4', 1], ['C5', 1], ['G5', 2], ['E5', 2]],
+  X: [],
+};
+const CHORUS = [['Zeus! Zeus! The Zeus is loose!', 'C', 'C', 'F'], ['Zootie, Papo, Zeus Deuce!', 'D', 'G', 'C'], ['Bark like thunder, heart of gold,', 'C', 'C', 'F'], ['Best little pup you could ever hold!', 'D', 'G', 'C']];
+const SONG = [ // [lyric, melody phrase, chord for bar 1, chord for bar 2]
+  ['♪ Hit it, Zazu!', 'X', 'C', 'G'],
+  ['Curly hair, Dominican blowout,', 'A', 'C', 'Am'],
+  ['Tap-tap feet till you hear him out,', 'B', 'F', 'G'],
+  ['Dentastix for breakfast, a nap by noon,', 'A', 'C', 'Am'],
+  ['King of the Gods in the living room!', 'B', 'F', 'G'],
+  ...CHORUS,
+  ['Zazu’s on the couch, he lets her stay,', 'A', 'C', 'Am'],
+  ['Then frames her for the mess he made today!', 'B', 'F', 'G'],
+  ['Plays the Grandma game and he wins every time,', 'A', 'C', 'Am'],
+  ['Sleeps right next to Mom like the world is fine.', 'B', 'F', 'G'],
+  ...CHORUS,
+  ['Who guards the house when the mailbox moves? (Zeus!)', 'E', 'Am', 'F'],
+  ['Who protects his mom from the bike-riding dudes? (Zeus!)', 'E', 'C', 'G'],
+  ['Who’s got the crown and the regal pose? (Zeus!)', 'E', 'Am', 'F'],
+  ['Everybody knows! Everybody knows!', 'F', 'G', 'G'],
+  ...CHORUS,
+  ['Zeus! Zeus! Forever our Zeus!', 'T', 'C', 'C'],
+];
+const LINE = 8 * BEAT, SONG_LEN = SONG.length * LINE + 2;
+const NOTE = n => { const m = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + (n[1] === '#' ? 1 : 0), o = +n[n.length - 1]; return 440 * Math.pow(2, (m + 12 * (o + 1) - 69) / 12); };
+const CHORDS = { C: ['C3', ['C4', 'E4', 'G4']], Am: ['A2', ['A3', 'C4', 'E4']], F: ['F2', ['F3', 'A3', 'C4']], G: ['G2', ['G3', 'B3', 'D4']] };
+
+function scheduleSong(c, bus, t0) {
+  const osc = (f, t, d, type, vol, f2) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(bus); o.start(t); o.stop(t + d + .05); };
+  const nb = c.createBuffer(1, c.sampleRate * .2, c.sampleRate), nd = nb.getChannelData(0); for (let k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+  const noise = (t, d, vol, type, freq) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t + d + .02); };
+  SONG.forEach(([, ph, c1, c2], li) => {
+    const ls = t0 + li * LINE;
+    [c1, c2].forEach((ch, bar) => {
+      const bs = ls + bar * 4 * BEAT, [root, tri] = CHORDS[ch];
+      for (let bt = 0; bt < 4; bt++) {
+        const t = bs + bt * BEAT;
+        if (bt % 2 === 0) { osc(150, t, .14, 'sine', .55, 45); osc(NOTE(root), t, .45, 'triangle', .22); } // kick + bass
+        else { noise(t, .12, .22, 'bandpass', 1800); osc(NOTE(root) * 1.5, t, .3, 'triangle', .12); }        // snare + bass walk
+        noise(t + BEAT / 2, .04, .06, 'highpass', 7000); noise(t, .03, .04, 'highpass', 8000);              // hats
+        tri.forEach(n => osc(NOTE(n), t + BEAT / 2, .18, 'square', .025));                                   // offbeat stabs
+      }
+    });
+    let t = ls;
+    PHRASES[ph].forEach(([n, d]) => { if (n !== 'R') { const f = NOTE(n); osc(f, t, d * BEAT * .92, 'triangle', .16); osc(f * 2, t, d * BEAT * .6, 'sine', .035); } t += d * BEAT; });
+  });
+  const end = t0 + SONG.length * LINE; ['C4', 'E4', 'G4', 'C5'].forEach(n => osc(NOTE(n), end, 1.6, 'triangle', .1)); osc(NOTE('C3'), end, 1.6, 'triangle', .2); noise(end, 1.2, .2, 'highpass', 5000);
+}
+
+let htIdx = 0, htTick = null, htPlaying = true, htBase = 0, htBaseT = 0, songBus = null, songT0 = 0, fbStart = 0, fbPaused = 0, fbAt = 0;
+const SLIDE = () => (SONG_LEN - 2) / HALFTIME.length;
+function songClock() {
+  if (songBus && Sound.ctx) return Sound.ctx.currentTime - songT0;
+  return ((htPlaying ? performance.now() : fbAt) - fbStart - fbPaused) / 1000;
+}
+function stopHalftime() {
+  clearInterval(htTick); htTick = null;
+  if (songBus) { try { songBus.gain.setValueAtTime(0, Sound.ctx.currentTime); songBus.disconnect(); } catch { } songBus = null; }
+  if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume();
+}
 function halftime() {
-  stopTimer(); stopHalftime(); htIdx = 0; htPlaying = true;
+  stopTimer(); stopHalftime(); htIdx = 0; htPlaying = true; htBase = 0; htBaseT = 0;
   stage.innerHTML = `<div class="ht" role="img" aria-label="Halftime slideshow of photos of Zeus">
       <div class="ht-bg" id="htbg"></div>
       <div class="ht-frame" id="htframe"></div>
@@ -264,37 +328,61 @@ function halftime() {
     </div>`;
   muteButton();
   panel.innerHTML = `<p class="kicker">Halftime</p><h1>The Halftime Show</h1>
-    <p class="lead">Mom’s backstage getting changed, so let’s take a look back at some of my greatest moments.</p>
-    <p class="ht-now" id="htnow" aria-live="polite"></p>
-    <div class="ht-ctrl"><button class="small" id="htprev" aria-label="Previous photo">◀</button><button class="small" id="htplay" aria-label="Pause slideshow">❚❚</button><button class="small" id="htnext" aria-label="Next photo">▶</button><span id="htcount"></span></div>
+    <p class="lead">Mom’s backstage getting changed, so let’s take a look back at some of my greatest moments. Sing along!</p>
+    <div class="karaoke" aria-live="polite"><p class="song-title">🎤 “${esc(SONG_TITLE)}”</p><p class="lyric-now" id="lyNow"></p><p class="lyric-next" id="lyNext"></p></div>
+    <div class="ht-ctrl"><button class="small" id="htprev" aria-label="Previous photo">◀</button><button class="small" id="htplay" aria-label="Pause the show">❚❚</button><button class="small" id="htnext" aria-label="Next photo">▶</button><span id="htcount"></span></div>
     <button class="big" id="next">Skip to the second half ➜</button>`;
-  document.getElementById('htprev').onclick = () => { htShow(htIdx - 1); htRestart(); };
-  document.getElementById('htnext').onclick = () => { htShow(htIdx + 1); htRestart(); };
-  document.getElementById('htplay').onclick = () => { htPlaying = !htPlaying; htRestart(); };
+  document.getElementById('htprev').onclick = () => htJump(htIdx - 1);
+  document.getElementById('htnext').onclick = () => htJump(htIdx + 1);
+  document.getElementById('htplay').onclick = htToggle;
   document.getElementById('next').onclick = () => { stopHalftime(); ask(); };
   window.scrollTo(0, 0);
-  HALFTIME.forEach(p => { if (p.src) { const im = new Image(); im.src = p.src; } }); // preload
-  htShow(0); htRestart();
-  Sound.groove(); htBeat = setInterval(() => { if (htPlaying) Sound.groove(); }, 2000);
+  HALFTIME.forEach(p => { if (p.src) { const im = new Image(); im.src = p.src; } });
+  htShow(0); startSong();
 }
-function htRestart() {
-  clearInterval(htTimer); htTimer = null;
-  const b = document.getElementById('htplay'); if (b) { b.textContent = htPlaying ? '❚❚' : '▶'; b.setAttribute('aria-label', htPlaying ? 'Pause slideshow' : 'Play slideshow'); }
-  if (htPlaying) htTimer = setInterval(() => { if (htIdx < HALFTIME.length - 1) htShow(htIdx + 1); else { htPlaying = false; htRestart(); } }, 4800);
+function startSong() {
+  const c = Sound.ac();
+  fbStart = performance.now(); fbPaused = 0;
+  if (c) {
+    songBus = c.createGain(); songBus.gain.value = Sound.muted ? 0 : .9; songBus.connect(c.destination);
+    songT0 = c.currentTime + .15; scheduleSong(c, songBus, songT0);
+    if (c.state !== 'running') { // the browser hasn't allowed sound yet: lyrics and photos still run, offer a tap to start the music
+      songBus.disconnect(); songBus = null;
+      const k = document.querySelector('.karaoke');
+      if (k && !k.querySelector('.music-btn')) { const b = document.createElement('button'); b.className = 'small music-btn'; b.textContent = '🔊 Start the music'; b.onclick = () => { Sound.ac(); halftime(); }; k.appendChild(b); }
+    }
+  }
+  clearInterval(htTick); htTick = setInterval(htUpdate, 100); htUpdate();
+}
+function htToggle() {
+  htPlaying = !htPlaying;
+  if (songBus && Sound.ctx) { htPlaying ? Sound.ctx.resume() : Sound.ctx.suspend(); }
+  else if (htPlaying) fbPaused += performance.now() - fbAt; else fbAt = performance.now();
+  const b = document.getElementById('htplay'); b.textContent = htPlaying ? '❚❚' : '▶'; b.setAttribute('aria-label', htPlaying ? 'Pause the show' : 'Play the show');
+}
+function htJump(k) { htBase = Math.max(0, Math.min(HALFTIME.length - 1, k)); htBaseT = songClock(); htShow(htBase); }
+function htUpdate() {
+  const t = songClock(); if (!document.getElementById('lyNow')) return;
+  const k = Math.min(HALFTIME.length - 1, htBase + Math.floor(Math.max(0, t - htBaseT) / SLIDE()));
+  if (k !== htIdx) htShow(k);
+  const li = Math.floor(t / LINE), now = SONG[li], nxt = SONG[li + 1];
+  const ln = document.getElementById('lyNow'), lx = document.getElementById('lyNext');
+  const txt = t < 0 ? '♪' : now ? now[0] : '🎉 That’s halftime! Back to the show.';
+  if (ln.textContent !== txt) { ln.textContent = txt; ln.classList.remove('pop-in'); void ln.offsetWidth; ln.classList.add('pop-in'); }
+  lx.textContent = nxt ? nxt[0] : '';
+  if (t > SONG_LEN) { clearInterval(htTick); htTick = null; document.getElementById('next').textContent = 'Start the second half ➜'; }
 }
 function htShow(k) {
-  htIdx = Math.max(0, Math.min(HALFTIME.length - 1, k));
+  htIdx = k;
   const p = HALFTIME[htIdx], frame = document.getElementById('htframe'); if (!frame) return;
   frame.innerHTML = p.video
     ? `<video src="${esc(p.video)}" playsinline muted autoplay loop></video><button class="ht-sound" type="button">🔊 Tap for sound</button>`
     : `<img src="${esc(p.src)}" alt="${esc(p.alt || '')}">`;
   const v = frame.querySelector('video'), sb = frame.querySelector('.ht-sound');
-  if (sb) sb.onclick = () => { v.muted = false; v.currentTime = 0; v.play(); sb.remove(); htPlaying = false; htRestart(); };
+  if (sb) sb.onclick = () => { if (htPlaying) htToggle(); v.muted = false; v.currentTime = 0; v.play(); sb.remove(); };
   document.getElementById('htbg').style.backgroundImage = p.src ? `url("${p.src}")` : 'none';
   document.getElementById('htcap').textContent = p.cap;
-  document.getElementById('htnow').textContent = `🐾 ${p.cap}`;
-  document.getElementById('htcount').textContent = `${htIdx + 1} / ${HALFTIME.length}`;
-  if (htIdx === HALFTIME.length - 1) document.getElementById('next').textContent = 'Start the second half ➜';
+  document.getElementById('htcount').textContent = `Photo ${htIdx + 1} of ${HALFTIME.length}`;
 }
 
 function drumroll() {
@@ -455,7 +543,7 @@ async function share(title) {
 /* ---------------- Keys & taps ---------------- */
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
-  if (document.getElementById('htframe') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { htShow(htIdx + (e.key === 'ArrowRight' ? 1 : -1)); htRestart(); return; }
+  if (document.getElementById('htframe') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { htJump(htIdx + (e.key === 'ArrowRight' ? 1 : -1)); return; }
   const key = e.key.toUpperCase();
   const k = 'ABCDE'.indexOf(key) >= 0 ? 'ABCDE'.indexOf(key) : '12345'.indexOf(key);
   if (k >= 0 && document.querySelector(`.opt[data-k="${k}"]:not(:disabled)`) && !answered) pick(k);

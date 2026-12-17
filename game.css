@@ -232,9 +232,15 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
 .ht-badge { position: absolute; top: 12px; left: 12px; padding: 6px 14px; border-radius: 99px; background: var(--gold); color: #2e1a52; font: 700 clamp(.7rem, 2.2vw, 1rem) Fredoka, sans-serif; letter-spacing: .04em; box-shadow: 0 4px 0 #0c0618; animation: pulse 1.6s ease-in-out infinite; }
 .ht-sponsor { position: absolute; top: 50px; left: 16px; font: 600 clamp(.6rem, 1.8vw, .85rem) Fredoka, sans-serif; color: #ffd23f; opacity: .85; }
 .ht-cap { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); max-width: 90%; padding: 6px 14px; border-radius: 12px; background: rgba(0, 0, 0, .65); color: #fff; font: 600 clamp(.75rem, 2.4vw, 1.1rem) Fredoka, sans-serif; text-align: center; }
-.ht-now { font: 600 1.2rem Fredoka, sans-serif; color: #ffe3a3; min-height: 2.6em; }
+.karaoke { margin: 8px 0 12px; padding: 14px 16px; border-radius: 18px; background: rgba(0, 0, 0, .3); border: 2px solid rgba(255, 210, 63, .5); }
+.song-title { margin: 0 0 6px; font: 600 .95rem Fredoka, sans-serif; color: #ffb3c7; }
+.lyric-now { margin: 0; min-height: 2.5em; font: 700 clamp(1.25rem, 4.6vw, 1.7rem)/1.25 Fredoka, sans-serif; color: var(--gold); }
+.lyric-next { margin: 6px 0 0; min-height: 1.4em; font: 600 1rem Fredoka, sans-serif; color: #fff; opacity: .55; }
+.pop-in { animation: lyricIn .35s ease-out; }
+@keyframes lyricIn { from { transform: translateY(8px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 .ht-ctrl { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
 .ht-ctrl .small { min-width: 48px; }
 #htcount { margin-left: 6px; font: 600 1rem Fredoka, sans-serif; opacity: .8; }
 @keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
 @media (max-width: 600px) { .ht-sponsor { display: none; } }
+.music-btn { margin-top: 10px; }
