@@ -142,6 +142,11 @@ const EMOTES = {
   nervous: { zeus: 'shiver',  zazu: 'bob2',    zeusE: '💦', zazuE: '😬' },
 };
 const bubble = (x, y, e, flip) => e ? `<g transform="translate(${x} ${y})"><g class="emote"><path d="M-26 -22 H26 Q36 -22 36 -12 V10 Q36 20 26 20 H${flip ? -4 : 10} L${flip ? -14 : 0} 32 L${flip ? -12 : 2} 20 H-26 Q-36 20 -36 10 V-12 Q-36 -22 -26 -22Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><text y="10" text-anchor="middle" font-size="26" font-family="Fredoka, sans-serif" font-weight="700" fill="#7b5cff">${e}</text></g></g>` : '';
+function podLabel() {
+  const L = P().pod;
+  return L.length === 1 ? `<text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">${L[0]}</text>`
+    : L.map((t, k) => `<text y="${-48 + k * 24}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="${t.length > 8 ? 17 : 20}" fill="#fff">${t}</text>`).join('');
+}
 function drawStage(gray, opts = {}) {
   lastStage = [gray, opts];
   const em = EMOTES[mood] || EMOTES.idle;
@@ -165,8 +170,8 @@ function drawStage(gray, opts = {}) {
     <path d="M0 0 H130 Q 110 200 150 420 Q 70 440 0 430Z" fill="url(#curt)"/><path d="M800 0 H670 Q 690 200 650 420 Q 730 440 800 430Z" fill="url(#curt)"/>
     <path d="M0 0 H800 V60 Q 700 90 600 60 Q 500 90 400 60 Q 300 90 200 60 Q 100 90 0 60Z" fill="url(#curt)"/>
     <rect x="40" y="18" width="720" height="34" rx="17" fill="#3b1f12" opacity=".55"/>${bulbs}
-    ${noHost ? '' : `<g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text><text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">MOM</text></g>
-    ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}`}
+    ${noHost ? '' : `<g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text>${podLabel()}</g>
+    ${player === 0 ? sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false }) : P().draw(150, 380, .58)}`}
     <g transform="translate(${noHost ? -95 : 0} 0)">
     ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: em.zeus })}
     ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: true, collarColor: '#ff5fa2', bow: '#ff6f91', cls: em.zazu })}
@@ -196,39 +201,40 @@ function drawStage(gray, opts = {}) {
 
 /* ---------------- Character select ---------------- */
 const CHARACTERS = [
-  { id: 'sakura', name: 'Sakura', tag: 'Zeus’s Mom · Today’s Contestant', playable: true,
+  { id: 'sakura', pod: ['MOM'], addr: 'Mom', brk: 'Mom’s backstage getting changed', playable: true, name: 'Sakura', tag: 'Zeus’s Mom · Today’s Contestant',
     bio: 'A part-time superhero, all-the-time fine, and the greatest pup mom of all time. Hailing from Miami and educated on the highest of the seven hills, Sakura is the woman Zeus would take on the whole world for. Today she faces her toughest opponent yet: seventeen questions about her own son.',
     move: 'Making up more than 1,000 nicknames for Zeus in a day. He answers to every single one, as long as a treat is involved.', stats: [100, 100, 0],
     draw: (x, y, s) => sakura({ x, y, s, pose: 'wave', outfit: 'famu', shadow: false }) },
-  { id: 'grandparents', name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
+  { id: 'grandparents', pod: ['GRANDMA','& PAW PAW'], addr: 'Grandma and Paw Paw', brk: 'Grandma and Paw Paw stepped out to percolate', playable: true, name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
     bio: 'Grandma is simply the best grandma in the world: beautiful smile, signature ball cap, the bearer of belly rubs and treats, and Zeus’s favorite playmate. And just like Will Smith, Paw Paw is a legend too: built like a linebacker, repping the green and gold, and the Ace to Zeus’s Deuce. Day or night, you can find both of them percolating.',
     move: 'Unbiteable: Grandma is the one person Zeus never nipped, and Paw Paw doesn’t get bit because he does not play that.', stats: [95, 95, 5],
     draw: (x, y, s) => FAMILY.grandma({ x: x - 52 * s, y, s }) + FAMILY.pawpaw({ x: x + 58 * s, y, s }) },
-  { id: 'swizz-sangee', name: 'Uncle Swizz & Aunt Sangee', tag: 'Zeus’s Uncle & Aunt',
+  { id: 'swizz-sangee', pod: ['SWIZZ','& SANGEE'], addr: 'Uncle Swizz and Aunt Sangee', brk: 'Uncle Swizz and Aunt Sangee are backstage finessing the snack table', playable: true, name: 'Uncle Swizz & Aunt Sangee', tag: 'Zeus’s Uncle & Aunt',
     bio: 'Uncle Swizz is the family swag champ, and he always rides for his nephew. Aunt Sangee is the aunt who always forgets about Zeus… but it’s all love. Together, these light brights bring the fun and joy wherever they go.',
     move: 'Jooking and Finessing: they get away with anything. Nobody has ever caught them, and nobody ever will.', stats: [80, 85, 90],
     draw: (x, y, s) => FAMILY.swizz({ x: x - 50 * s, y, s }) + FAMILY.sangee({ x: x + 52 * s, y, s }) },
-  { id: 'david-evie', name: 'Uncle David & Evie', tag: 'Zeus’s Uncle & Favorite Cousin',
+  { id: 'david-evie', pod: ['DAVID','& EVIE'], addr: 'Uncle David and Evie', brk: 'Uncle David’s building something backstage and Evie’s supervising', playable: true, name: 'Uncle David & Evie', tag: 'Zeus’s Uncle & Favorite Cousin',
     bio: 'Part Santa Claus, part Grinch, all heart (most days). Uncle David is the keeper of the brisket, the man with a tool for every job, and the one who once tried to name Zeus “Dog Boy.” Evie is five years old, all curls and pink, with a bow for every occasion. As the princess of the family, she was always in competition with Zeus over who was the cutest. She’s lovable, she loves to make you work, and she’s Zeus’s favorite cousin… even if she doesn’t know it.',
     move: 'Build It & Mind Control: give Uncle David a hammer and a free afternoon, and Zeus wakes up to a brand-new doghouse with a deck. One look from Evie’s big eyes, and the whole family is suddenly fetching her snacks.', stats: [80, 98, 12],
     draw: (x, y, s) => FAMILY.evie({ x: x - 78 * s, y, s: s * 1.2 }) + FAMILY.david({ x: x + 50 * s, y, s }) },
-  { id: 'terry-halil', name: 'Uncle Terry & Uncle Halil', tag: 'Zeus’s Royal Uncles',
+  { id: 'terry-halil', pod: ['TERRY','& HALIL'], addr: 'Uncle Terry and Uncle Halil', brk: 'Uncle Terry and Uncle Halil are backstage queuing up the ’80s hits', playable: true, name: 'Uncle Terry & Uncle Halil', tag: 'Zeus’s Royal Uncles',
     bio: 'Royalty, just like Zeus himself, and two of the best uncles a pup could ask for. Uncle Terry keeps it sharp with his round glasses and sleek hair, and Uncle Halil brings the British charm and the ’80s hits.',
     move: 'Royal Wisdom: they know everything about everything, and they have the kindest hearts in the kingdom.', stats: [78, 100, 25],
     draw: (x, y, s) => FAMILY.terry({ x: x - 50 * s, y, s }) + FAMILY.halil({ x: x + 52 * s, y, s }) },
 ];
 const STAT_NAMES = ['Treat Power', 'Zeus Approval', 'Bite Risk'];
-let selIdx = 0;
+let selIdx = 0, player = 0;
+const P = () => CHARACTERS[player];
 function selectScreen() {
   stopTimer(); stopHalftime(); selIdx = 0;
   panel.innerHTML = `<p class="kicker">Player select</p><h1 class="sel-title">Choose your player</h1>
     <div class="cards" id="cards" role="listbox" aria-label="Characters">${CHARACTERS.map((c, k) => `<button class="card${c.playable ? '' : ' locked'}" role="option" data-k="${k}" aria-label="${esc(c.name)}${c.playable ? '' : ', locked'}">
       <svg viewBox="${c.id.includes('-') || c.id === 'grandparents' ? '-150 -420 300 430' : '-95 -410 190 420'}" aria-hidden="true">${c.draw(0, 0, 1)}</svg>
-      <span class="cname">${esc(c.name)}</span>${c.playable ? '<span class="ctag play">PLAYER 1</span>' : '<span class="ctag">🔒</span>'}</button>`).join('')}</div>
+      <span class="cname">${esc(c.name)}</span>${k === 0 ? '<span class="ctag play">PLAYER 1</span>' : ''}</button>`).join('')}</div>
     <div class="bio" id="bio"></div>
     <button class="big" id="playBtn"></button>`;
   panel.querySelectorAll('.card').forEach(b => b.onclick = () => pickChar(+b.dataset.k));
-  document.getElementById('playBtn').onclick = () => { if (CHARACTERS[selIdx].playable) { Sound.fanfare(); ask(); } };
+  document.getElementById('playBtn').onclick = () => { if (CHARACTERS[selIdx].playable) { player = selIdx; Sound.fanfare(); ask(); } };
   window.scrollTo(0, 0);
   pickChar(0, true);
 }
@@ -456,7 +462,7 @@ function halftime() {
     </div>`;
   muteButton();
   panel.innerHTML = `<p class="kicker">Halftime</p><h1>The Halftime Show</h1>
-    <p class="lead">Mom’s backstage getting changed, so let’s take a look back at some of my greatest moments.</p>
+    <p class="lead">${P().brk}, so let’s take a look back at some of my greatest moments.</p>
     <p class="ht-now" id="htnow" aria-live="polite"></p>
     <div class="ht-ctrl"><button class="small" id="htprev" aria-label="Previous photo">◀</button><button class="small" id="htplay" aria-label="Pause the show">❚❚</button><button class="small" id="htnext" aria-label="Next photo">▶</button><span id="htcount"></span></div>
     <button class="big" id="next">Skip to the second half ➜</button>`;
@@ -584,7 +590,7 @@ function tribute() {
   muteButton();
   Sound.lullaby(); Sound.chime(10.6);
   panel.innerHTML = `<div class="memorial">
-      <p class="host-signoff">“That’s our show. Thanks for playing with me, Mom.”<span>— Zeus, your host</span></p>
+      <p class="host-signoff">“That’s our show. Thanks for playing with me, ${P().addr}.”<span>— Zeus, your host</span></p>
       <h1 class="mem-title">${esc(TRIBUTE.title)}</h1>
       ${TRIBUTE.dates ? `<p class="mem-dates">${esc(TRIBUTE.dates)}</p>` : ''}
       <p class="mem-sub">${esc(TRIBUTE.subtitle)}</p>
