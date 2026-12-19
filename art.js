@@ -174,7 +174,7 @@ const SKIN = { brown: ['#8a5a3b', '#6b4129'], lightBrown: ['#c68c60', '#8e5835']
 function person(o = {}) {
   const { x = 0, y = 0, s = 1, h = 1, w = 1, skin = 'brown', hair = {}, beard = '', cap = '', glasses = false, lashes = false,
     top = { type: 'tee', color: '#fff' }, bottom = { type: 'jeans' }, shoes = { type: 'sneakers', color: '#fff', accent: '#e63946' },
-    pose = 'stand', cls = 'bob2', silhouette = false, kid = false, bow = '', earrings = false, lipstick = '' } = o;
+    pose = 'stand', cls = 'bob2', silhouette = false, kid = false, bow = '', earrings = false, lipstick = '', blush = null, older = false, tool = '' } = o;
   let [sk, sh] = SKIN[skin] || SKIN.brown;
   const hairC = hair.color || '#1c120d';
   const W = v => (v * w).toFixed(1);
@@ -226,6 +226,11 @@ function person(o = {}) {
       <path d="M0 -168 c -5 -8 -15 -2 0 10 c 15 -12 5 -18 0 -10z" fill="${ta}"/>
       <path d="M${W(-33)} -130 Q 0 -122 ${W(33)} -130" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;
     sleeveC = tc;
+  } else if (top.type === 'casualtee') {
+    shirt = `<path d="${torso(1, -124)}" fill="${tc}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-13 -216 Q 0 -206 13 -216" stroke="#000" stroke-width="2" fill="none" opacity=".25"/>
+      <g transform="translate(12 -178)"><rect x="-10" y="-6.5" width="20" height="13" rx="2" fill="${ta}" stroke="${O}" stroke-width="1"/><circle cx="-4.5" cy="-1" r="2.2" fill="${tc}"/><circle cx="4.5" cy="-1" r="2.2" fill="${tc}"/><rect x="-6" y="3" width="12" height="2" fill="${tc}" opacity=".6"/></g>`;
+    sleeveC = tc;
   } else if (top.type === 'sweater') {
     shirt = `<path d="${torso(1.04, -118)}" fill="${tc}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M${W(-33)} -126 h${W(66)}" stroke="${ta}" stroke-width="7" opacity=".9"/><path d="M-14 -216 Q 0 -206 14 -216" stroke="${ta}" stroke-width="5" fill="none"/>
@@ -251,7 +256,8 @@ function person(o = {}) {
     const d = `M${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`;
     const sleeve = shortSleeve && top.type !== 'dress' ? `<path d="M${sx} ${sy} Q ${(sx + mx) / 2} ${(sy + my) / 2 - 2} ${(sx + mx) / 2 + (mx - sx) * .1} ${(sy + my) / 2 + 6}" stroke="${O}" stroke-width="${16 * w}" fill="none" stroke-linecap="round"/><path d="M${sx} ${sy} Q ${(sx + mx) / 2} ${(sy + my) / 2 - 2} ${(sx + mx) / 2 + (mx - sx) * .1} ${(sy + my) / 2 + 6}" stroke="${top.type === 'jersey' ? tc : tc}" stroke-width="${12 * w}" fill="none" stroke-linecap="round"/>${top.type === 'jersey' ? `<path d="M${(sx + mx) / 2 - 6} ${(sy + my) / 2 + 2} l12 0" stroke="${ta}" stroke-width="3"/>` : ''}` : '';
     const armC = shortSleeve ? sk : sleeveC;
-    return `<g class="${k || ''}"><path d="${d}" stroke="${O}" stroke-width="${15 * w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${armC}" stroke-width="${11 * w}" fill="none" stroke-linecap="round"/>${sleeve}<ellipse cx="${ex}" cy="${ey}" rx="7.5" ry="8.5" fill="${sk}" stroke="${O}" stroke-width="1.8"/></g>`;
+    const toolSvg = tool === 'hammer' && k === 'waveArm' ? `<g transform="translate(${ex} ${ey}) rotate(-20)"><rect x="-3" y="-4" width="6" height="40" rx="2" fill="#a0662f" stroke="${O}" stroke-width="1.6"/><path d="M-16 -14 h26 l6 4 v8 h-32z" fill="#8e939b" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-16 -14 l-6 -4 v14 l6 2z" fill="#6b7078" stroke="${O}" stroke-width="1.4"/></g>` : '';
+    return `<g class="${k || ''}">${toolSvg ? '' : ''}<path d="${d}" stroke="${O}" stroke-width="${15 * w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${armC}" stroke-width="${11 * w}" fill="none" stroke-linecap="round"/>${sleeve}<ellipse cx="${ex}" cy="${ey}" rx="7.5" ry="8.5" fill="${sk}" stroke="${O}" stroke-width="1.8"/>${toolSvg}</g>`;
   }).join('');
   // ---- hair (back layer)
   let hairBack = '', hairFront = '';
@@ -283,10 +289,11 @@ function person(o = {}) {
       <path d="M-21 -275 Q -14 -281 -7 -276 M7 -276 Q 14 -281 21 -275" stroke="${O}" stroke-width="${lashes ? 2.8 : 1.8}" fill="none" stroke-linecap="round"/>
       ${lashes ? `<path d="M-21 -275 l-3.5 -2.5 M21 -275 l3.5 -2.5" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>` : ''}</g>
     <path d="M-1 -266 Q -2 -257 -5 -253 Q 0 -250 5 -253" stroke="${sh}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <circle cx="-22" cy="-255" r="9" fill="url(#blushG)" opacity="${lashes ? 1 : .5}"/><circle cx="22" cy="-255" r="9" fill="url(#blushG)" opacity="${lashes ? 1 : .5}"/>
+    <circle cx="-22" cy="-255" r="9" fill="url(#blushG)" opacity="${blush ?? (lashes ? 1 : .5)}"/><circle cx="22" cy="-255" r="9" fill="url(#blushG)" opacity="${blush ?? (lashes ? 1 : .5)}"/>
+    ${older ? `<path d="M-27 -270 l-5 -2 M-27 -267 l-5 1 M27 -270 l5 -2 M27 -267 l5 1 M-12 -300 Q 0 -303 12 -300 M-9 -296 Q 0 -298 9 -296" stroke="${sh}" stroke-width="1.1" fill="none" opacity=".7" stroke-linecap="round"/><path d="M-17 -252 Q -21 -244 -18 -238 M17 -252 Q 21 -244 18 -238" stroke="${sh}" stroke-width="1.2" fill="none" opacity=".55" stroke-linecap="round"/><path d="M-30 -262 Q -28 -240 -12 -230 M30 -262 Q 28 -240 12 -230" stroke="${sh}" stroke-width="3" fill="none" opacity=".18"/>` : ''}
     ${o.bigBeard ? '' : `<path d="M-14 -246 Q 0 -228 14 -246 Q 0 -242 -14 -246Z" fill="#7a2433" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M-11.5 -245.2 Q 0 -242.5 11.5 -245.2 L 9.5 -241 Q 0 -239 -9.5 -241Z" fill="#fff"/>`}
-    ${earrings ? `<circle cx="-37" cy="-256" r="6.5" fill="none" stroke="url(#goldG)" stroke-width="2.4"/><circle cx="37" cy="-256" r="6.5" fill="none" stroke="url(#goldG)" stroke-width="2.4"/>` : ''}
+    ${earrings ? `<circle cx="-37" cy="-259" r="3.6" fill="none" stroke="url(#goldG)" stroke-width="1.8"/><circle cx="37" cy="-259" r="3.6" fill="none" stroke="url(#goldG)" stroke-width="1.8"/>` : ''}
     ${lashes ? `<path d="M-14 -246 Q -6 -249.5 0 -247.5 Q 6 -249.5 14 -246" stroke="${lipstick || '#b8566a'}" stroke-width="2" fill="none" stroke-linecap="round"/>` : ''}`;
   const beardSvg = o.bigBeard ? `<path d="M-37 -272 Q -44 -224 -24 -200 Q -10 -186 0 -184 Q 10 -186 24 -200 Q 44 -224 37 -272 Q 30 -250 16 -244 Q 0 -238 -16 -244 Q -30 -250 -37 -272Z" fill="${o.bigBeard}" stroke="${O}" stroke-width="1.6"/>
     ${[[-24, -222], [0, -204], [22, -224], [-10, -232], [12, -214]].map(([p, q]) => `<path d="M${p - 4} ${q} q 4 4 8 0" stroke="#d9d4ce" stroke-width="1.4" fill="none"/>`).join('')}
@@ -306,13 +313,13 @@ function esc2(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<
 
 /* The family, as they appear on the character select screen */
 const FAMILY = {
-  grandma: o => person({ skin: 'brown', h: .9, hair: { style: 'long', color: '#1c120d' }, cap: '#ff6fa8', lashes: true, earrings: true, lipstick: '#c2477a', top: { type: 'blouse', color: '#ffc2dc', accent: '#ff6fa8' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#e63946' }, pose: 'wave', ...o }),
+  grandma: o => person({ skin: 'brown', h: .9, blush: .25, hair: { style: 'long', color: '#1c120d' }, cap: '#ff6fa8', lashes: true, earrings: true, lipstick: '#c2477a', top: { type: 'blouse', color: '#ffc2dc', accent: '#ff6fa8' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#e63946' }, pose: 'wave', ...o }),
   pawpaw: o => person({ skin: 'lightBrown', h: 1.1, w: 1.3, hair: { style: 'crop', color: '#3a3330', brow: '#8f8984' }, beard: '#b9b4ae', top: { type: 'jersey', color: '#1f4d2f', accent: '#ffb612', text: '1' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#1f4d2f' }, pose: 'hips', ...o }),
   swizz: o => person({ skin: 'lightBrown', h: 1.1, hair: { style: 'short', color: '#140c09' }, top: { type: 'hoodie', color: '#2b2b33', accent: '#ffd23f', text: 'FRESH' }, bottom: { type: 'joggers' }, shoes: { type: 'sneakers', color: '#fff', accent: '#ff6f91' }, pose: 'hug', ...o }),
   sangee: o => person({ skin: 'lightBrown', h: .97, hair: { style: 'wavy', color: '#2a1810' }, lashes: true, top: { type: 'dress', color: '#ffd166', accent: '#fff' }, bottom: { type: 'dress' }, shoes: { type: 'sandals', color: '#c98b4f' }, pose: 'wave', ...o }),
-  terry: o => person({ skin: 'brown', h: 1.04, hair: { style: 'sleek', color: '#1a1412', temple: '#a9a39d', brow: '#3a3330' }, glasses: true, top: { type: 'polo', color: '#2f6f9f', accent: '#fff' }, bottom: { type: 'khakis' }, shoes: { type: 'loafers', color: '#5a3a22' }, pose: 'stand', ...o }),
-  halil: o => person({ skin: 'white', h: 1.03, hair: { style: 'tidy', color: '#8d857d', brow: '#6e665f' }, eyes: '#4a6a8a', top: { type: 'rocktee', color: '#1b1b1f' }, bottom: { type: 'jeans', color: '#2f3f5f' }, shoes: { type: 'sneakers', color: '#f4f4f4', accent: '#1b1b1f' }, pose: 'wave', ...o }),
-  david: o => person({ skin: 'brown', h: 1.02, w: 1.38, hair: { style: 'santa', color: '#f4f1ec', brow: '#e8e3dc' }, bigBeard: '#f4f1ec', glasses: true, top: { type: 'sweater', color: '#b3242f', accent: '#f4f1ec' }, bottom: { type: 'khakis', color: '#3b3b45' }, shoes: { type: 'loafers', color: '#3a2618' }, pose: 'wave', ...o }),
+  terry: o => person({ skin: 'brown', h: 1.05, older: true, blush: .2, hair: { style: 'sleek', color: '#2a2422', temple: '#c9c3bd', brow: '#4a4340' }, glasses: true, top: { type: 'polo', color: '#2f6f9f', accent: '#fff' }, bottom: { type: 'khakis' }, shoes: { type: 'loafers', color: '#5a3a22' }, pose: 'stand', ...o }),
+  halil: o => person({ skin: 'white', h: 1.05, older: true, blush: .25, hair: { style: 'tidy', color: '#b3aca5', brow: '#857d76' }, eyes: '#4a6a8a', top: { type: 'casualtee', color: '#33506e', accent: '#ffd23f' }, bottom: { type: 'jeans', color: '#2f3f5f' }, shoes: { type: 'sneakers', color: '#f4f4f4', accent: '#1b1b1f' }, pose: 'wave', ...o }),
+  david: o => person({ skin: 'brown', h: 1.1, w: 1.55, tool: 'hammer', hair: { style: 'santa', color: '#f4f1ec', brow: '#e8e3dc' }, bigBeard: '#f4f1ec', glasses: true, top: { type: 'sweater', color: '#b3242f', accent: '#f4f1ec' }, bottom: { type: 'khakis', color: '#3b3b45' }, shoes: { type: 'loafers', color: '#3a2618' }, pose: 'wave', ...o }),
   evie: o => person({ kid: true, h: .62, skin: 'light', hair: { style: 'curly', color: '#3b2416' }, bow: '#ff5fa2', lashes: true, top: { type: 'dress', color: '#ff9cc8', accent: '#fff' }, bottom: { type: 'dress' }, shoes: { type: 'sneakers', color: '#ff5fa2', accent: '#fff' }, pose: 'wave', ...o }),
 };
 

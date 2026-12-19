@@ -162,28 +162,28 @@ function drawStage(gray, opts = {}) {
 /* ---------------- Character select ---------------- */
 const CHARACTERS = [
   { id: 'sakura', name: 'Sakura', tag: 'Zeus’s Mom · Today’s Contestant', playable: true,
-    bio: 'FAMU proud and Miami fabulous, Sakura is the woman Zeus would take on the whole world for. Today she faces her toughest opponent yet: seventeen questions about her own son.',
-    move: 'Making up all 1,000 of his nicknames.', stats: [100, 100, 0],
+    bio: 'A part-time superhero, all-the-time fine, and the greatest pup mom of all time. Hailing from Miami and educated on the highest of the seven hills, Sakura is the woman Zeus would take on the whole world for. Today she faces her toughest opponent yet: seventeen questions about her own son.',
+    move: 'Making up more than 1,000 nicknames for Zeus in a day.', stats: [100, 100, 0],
     draw: (x, y, s) => sakura({ x, y, s, pose: 'wave', outfit: 'famu', shadow: false }) },
   { id: 'grandparents', name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
-    bio: 'Grandma is simply the best grandma in the world: beautiful smile, long hair and her signature ball cap. Paw Paw is built like a linebacker, bearded like a legend, and reps the green and gold. Day or night, you can find both of them percolating.',
-    move: 'Unbiteable: Grandma is the one person Zeus never nipped.', stats: [95, 95, 5],
+    bio: 'Grandma is simply the best grandma in the world: beautiful smile, signature ball cap, the bearer of belly rubs and treats, and Zeus’s favorite playmate. Paw Paw is a legend too: built like a linebacker, the spitting image of Will Smith, repping the green and gold, and Grandpa Deuce to Zeus’s Ace. Day or night, you can find both of them percolating.',
+    move: 'Unbiteable: Grandma is the one person Zeus never nipped, and Paw Paw doesn’t get bit because he does not play that.', stats: [95, 95, 5],
     draw: (x, y, s) => FAMILY.grandma({ x: x - 52 * s, y, s }) + FAMILY.pawpaw({ x: x + 58 * s, y, s }) },
   { id: 'swizz-sangee', name: 'Uncle Swizz & Aunt Sangee', tag: 'Zeus’s Uncle & Aunt',
-    bio: 'Uncle Swizz is the family swag champ, and he always rides for his nephew. Aunt Sangee is the aunt who always forgets about Zeus… but it’s all love.',
-    move: 'Love Nip Survivor: Uncle Swizz made the bite list and lived to tell the tale.', stats: [80, 85, 90],
+    bio: 'Uncle Swizz is the family swag champ, and he always rides for his nephew. Aunt Sangee is the aunt who always forgets about Zeus… but it’s all love. Together, these light brights bring the fun and joy wherever they go.',
+    move: 'Jooking and Finessing: they get away with anything.', stats: [80, 85, 90],
     draw: (x, y, s) => FAMILY.swizz({ x: x - 50 * s, y, s }) + FAMILY.sangee({ x: x + 52 * s, y, s }) },
   { id: 'david', name: 'Uncle David', tag: 'Zeus’s Uncle · Keeper of the Brisket',
-    bio: 'Jolly, generous and rocking a snow-white beard, Uncle David is basically Santa Claus with a smoker. His famous brisket is legendary, and he once tried to name Zeus “Dog Boy.”',
-    move: 'Brisket Blessing: one plate and Zeus is his best friend for life.', stats: [100, 95, 20],
+    bio: 'Part Santa Claus, part Grinch, all heart (most days). Uncle David is the keeper of the brisket, the man with a tool for every job, and the one who once tried to name Zeus “Dog Boy.”',
+    move: 'Building anything.', stats: [100, 95, 20],
     draw: (x, y, s) => FAMILY.david({ x, y, s }) },
   { id: 'evie', name: 'Evie', tag: 'Zeus’s Favorite Cousin',
-    bio: 'Five years old, all curls and pink, with a bow for every occasion. She’s Zeus’s favorite cousin… and she still doesn’t know it.',
-    move: 'Secret Favorite: shhh, don’t tell her.', stats: [60, 100, 5],
+    bio: 'Five years old, all curls and pink, with a bow for every occasion. As the princess of the family, she was always in competition with Zeus over who was the cutest. She’s lovable, she loves to make you work, and she’s Zeus’s favorite cousin… even if she doesn’t know it.',
+    move: 'Mind control.', stats: [60, 100, 5],
     draw: (x, y, s) => FAMILY.evie({ x, y, s: s * 1.35 }) },
   { id: 'terry-halil', name: 'Uncle Terry & Uncle Halil', tag: 'Zeus’s Royal Uncles',
     bio: 'Royalty, just like Zeus himself, and two of the best uncles a pup could ask for. Uncle Terry keeps it sharp with his round glasses and sleek hair, and Uncle Halil brings the British charm and the ’80s hits.',
-    move: 'Royal Court: favorite-uncle status plus an ’80s power ballad on demand.', stats: [78, 100, 25],
+    move: 'Royal Wisdom: they know everything about everything, and they have the kindest hearts in the kingdom.', stats: [78, 100, 25],
     draw: (x, y, s) => FAMILY.terry({ x: x - 50 * s, y, s }) + FAMILY.halil({ x: x + 52 * s, y, s }) },
 ];
 const STAT_NAMES = ['Treat Power', 'Zeus Approval', 'Bite Risk'];
@@ -222,7 +222,7 @@ function pickChar(k, quiet) {
   </svg>`;
   muteButton();
   document.getElementById('bio').innerHTML = `<h2 class="bio-name">${esc(c.name)}</h2><p class="bio-tag">${esc(c.tag)}</p><p class="bio-text">${esc(c.bio)}</p>
-    <p class="bio-move"><b>Special move:</b> ${esc(c.move)}</p>
+    <p class="bio-move"><b>Super power:</b> ${esc(c.move)}</p>
     <div class="stats">${STAT_NAMES.map((n, i) => `<div class="stat"><span>${n}</span><div class="sbar"><i style="width:${c.stats[i]}%"></i></div><b>${c.stats[i]}</b></div>`).join('')}</div>`;
   const pb = document.getElementById('playBtn');
   pb.disabled = !c.playable; pb.textContent = c.playable ? `▶ Play as ${c.name}` : '🔒 Coming soon';
