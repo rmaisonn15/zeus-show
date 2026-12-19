@@ -166,7 +166,7 @@ const CHARACTERS = [
     move: 'Making up more than 1,000 nicknames for Zeus in a day.', stats: [100, 100, 0],
     draw: (x, y, s) => sakura({ x, y, s, pose: 'wave', outfit: 'famu', shadow: false }) },
   { id: 'grandparents', name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
-    bio: 'Grandma is simply the best grandma in the world: beautiful smile, signature ball cap, the bearer of belly rubs and treats, and Zeus’s favorite playmate. Paw Paw is a legend too: built like a linebacker, the spitting image of Will Smith, repping the green and gold, and Grandpa Deuce to Zeus’s Ace. Day or night, you can find both of them percolating.',
+    bio: 'Grandma is simply the best grandma in the world: beautiful smile, signature ball cap, the bearer of belly rubs and treats, and Zeus’s favorite playmate. And just like Will Smith, Paw Paw is a legend too: built like a linebacker, repping the green and gold, and Grandpa Deuce to Zeus’s Ace. Day or night, you can find both of them percolating.',
     move: 'Unbiteable: Grandma is the one person Zeus never nipped, and Paw Paw doesn’t get bit because he does not play that.', stats: [95, 95, 5],
     draw: (x, y, s) => FAMILY.grandma({ x: x - 52 * s, y, s }) + FAMILY.pawpaw({ x: x + 58 * s, y, s }) },
   { id: 'swizz-sangee', name: 'Uncle Swizz & Aunt Sangee', tag: 'Zeus’s Uncle & Aunt',
