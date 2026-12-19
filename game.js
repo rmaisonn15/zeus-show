@@ -159,6 +159,79 @@ function drawStage(gray, opts = {}) {
   muteButton();
 }
 
+/* ---------------- Character select ---------------- */
+const CHARACTERS = [
+  { id: 'sakura', name: 'Sakura', tag: 'Zeus’s Mom · Today’s Contestant', playable: true,
+    bio: 'FAMU proud and Miami fabulous, Sakura is the woman Zeus would take on the whole world for. Today she faces her toughest opponent yet: seventeen questions about her own son.',
+    move: 'Mom Look: one glance and the barking stops.', stats: [100, 100, 0],
+    draw: (x, y, s) => sakura({ x, y, s, pose: 'wave', outfit: 'famu', shadow: false }) },
+  { id: 'grandparents', name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
+    bio: 'Grandma is small but mighty, with long hair, a big smile and a ball cap that never comes off. Paw Paw is built like a linebacker, bearded like a legend, and reps the green and gold every Sunday.',
+    move: 'Unbiteable: Grandma is the one person Zeus never nipped.', stats: [95, 95, 5],
+    draw: (x, y, s) => FAMILY.grandma({ x: x - 52 * s, y, s }) + FAMILY.pawpaw({ x: x + 58 * s, y, s }) },
+  { id: 'swizz-sanjee', name: 'Uncle Swizz & Aunt Sanjee', tag: 'Zeus’s Uncle & Aunt',
+    bio: 'The coolest couple in the family. Uncle Swizz brings the fresh streetwear, Aunt Sanjee brings the picnic, and Zeus always knows exactly who packed the snacks.',
+    move: 'Love Nip Survivor: Uncle Swizz made the bite list and lived to tell the tale.', stats: [80, 85, 90],
+    draw: (x, y, s) => FAMILY.swizz({ x: x - 50 * s, y, s }) + FAMILY.sanjee({ x: x + 52 * s, y, s }) },
+  { id: 'david', name: 'Uncle David', tag: 'Zeus’s Uncle · Keeper of the Brisket',
+    bio: 'Jolly, generous and rocking a snow-white beard, Uncle David is basically Santa Claus with a smoker. His famous brisket is legendary, and he once tried to name Zeus “Dog Boy.”',
+    move: 'Brisket Blessing: one plate and Zeus is his best friend for life.', stats: [100, 95, 20],
+    draw: (x, y, s) => FAMILY.david({ x, y, s }) },
+  { id: 'evie', name: 'Evie', tag: 'Zeus’s Favorite Cousin',
+    bio: 'Five years old, all curls and pink, with a bow for every occasion. She’s Zeus’s favorite cousin… and she still doesn’t know it.',
+    move: 'Secret Favorite: shhh, don’t tell her.', stats: [60, 100, 5],
+    draw: (x, y, s) => FAMILY.evie({ x, y, s: s * 1.35 }) },
+  { id: 'terry', name: 'Uncle Terry', tag: 'Zeus’s Favorite Uncle',
+    bio: 'Cool, calm and always sharp, from his round glasses to that sleek hair. Officially Zeus’s favorite uncle, and he didn’t even have to campaign for it.',
+    move: 'Favorite Uncle Status: unlocked forever.', stats: [85, 100, 10],
+    draw: (x, y, s) => FAMILY.terry({ x, y, s }) },
+  { id: 'halil', name: 'Uncle Halil', tag: 'Zeus’s Uncle from England',
+    bio: 'Straight from England with a love for ’80s music, Uncle Halil never met a rock tee he didn’t like. Give him a speaker and any room turns into a dance party.',
+    move: '’80s Power Ballad: plays the classics until Zeus howls along.', stats: [70, 85, 40],
+    draw: (x, y, s) => FAMILY.halil({ x, y, s }) },
+];
+const STAT_NAMES = ['Treat Power', 'Zeus Approval', 'Bite Risk'];
+let selIdx = 0;
+function selectScreen() {
+  stopTimer(); stopHalftime(); selIdx = 0;
+  panel.innerHTML = `<p class="kicker">Player select</p><h1 class="sel-title">Choose your player</h1>
+    <div class="cards" id="cards" role="listbox" aria-label="Characters">${CHARACTERS.map((c, k) => `<button class="card${c.playable ? '' : ' locked'}" role="option" data-k="${k}" aria-label="${esc(c.name)}${c.playable ? '' : ', locked'}">
+      <svg viewBox="${c.id.includes('-') || c.id === 'grandparents' ? '-150 -420 300 430' : '-95 -410 190 420'}" aria-hidden="true">${c.draw(0, 0, 1)}</svg>
+      <span class="cname">${esc(c.name)}</span>${c.playable ? '<span class="ctag play">PLAYER 1</span>' : '<span class="ctag">🔒</span>'}</button>`).join('')}</div>
+    <div class="bio" id="bio"></div>
+    <button class="big" id="playBtn"></button>`;
+  panel.querySelectorAll('.card').forEach(b => b.onclick = () => pickChar(+b.dataset.k));
+  document.getElementById('playBtn').onclick = () => { if (CHARACTERS[selIdx].playable) { Sound.fanfare(); ask(); } };
+  window.scrollTo(0, 0);
+  pickChar(0, true);
+}
+function pickChar(k, quiet) {
+  selIdx = (k + CHARACTERS.length) % CHARACTERS.length;
+  const c = CHARACTERS[selIdx];
+  if (!quiet) { Sound.tick(); if (c.playable) Sound.ding(); }
+  panel.querySelectorAll('.card').forEach((b, n) => { b.classList.toggle('on', n === selIdx); b.setAttribute('aria-selected', String(n === selIdx)); });
+  const duo = c.id === 'grandparents' || c.id.includes('-');
+  stage.innerHTML = `<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(c.name)} on the player select screen">
+    <defs><linearGradient id="arc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a2e"/><stop offset="1" stop-color="#3a1466"/></linearGradient>
+      <radialGradient id="pad"><stop offset="0" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="520" fill="url(#arc)"/>
+    ${[[60, 70], [180, 40], [320, 90], [520, 50], [660, 80], [750, 140], [110, 170], [700, 30]].map((s, n) => spark(s[0], s[1], .45, '#fff', n * .35)).join('')}
+    <g stroke="#ff4fd8" stroke-width="2" opacity=".55">${Array.from({ length: 13 }, (_, n) => `<path d="M${400 + (n - 6) * 40} 330 L ${400 + (n - 6) * 160} 520"/>`).join('')}${[340, 362, 392, 432, 482].map(yy => `<path d="M0 ${yy} H800"/>`).join('')}</g>
+    <rect y="0" width="800" height="330" fill="url(#arc)" opacity=".0"/>
+    <ellipse cx="400" cy="472" rx="${duo ? 210 : 150}" ry="30" fill="url(#pad)"/><ellipse cx="400" cy="472" rx="${duo ? 190 : 130}" ry="22" fill="none" stroke="#ffd23f" stroke-width="3" opacity=".8"/>
+    <text x="400" y="52" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#ffd23f" stroke="#140a2e" stroke-width="5" paint-order="stroke" letter-spacing="3">PLAYER SELECT</text>
+    <g class="sel-pop">${c.draw(400, 474, duo ? .95 : .92)}</g>
+    <g transform="translate(400 505)"><rect x="-150" y="-20" width="300" height="34" rx="17" fill="${c.playable ? '#ff4fd8' : '#4a3a6a'}" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="19" fill="#fff">${esc(c.name.toUpperCase())}</text></g>
+    ${c.playable ? '' : `<g transform="translate(690 110)"><rect x="-74" y="-22" width="148" height="44" rx="22" fill="#140a2e" stroke="#ffd23f" stroke-width="2.5"/><text y="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="19" fill="#ffd23f">🔒 LOCKED</text></g>`}
+  </svg>`;
+  muteButton();
+  document.getElementById('bio').innerHTML = `<h2 class="bio-name">${esc(c.name)}</h2><p class="bio-tag">${esc(c.tag)}</p><p class="bio-text">${esc(c.bio)}</p>
+    <p class="bio-move"><b>Special move:</b> ${esc(c.move)}</p>
+    <div class="stats">${STAT_NAMES.map((n, i) => `<div class="stat"><span>${n}</span><div class="sbar"><i style="width:${c.stats[i]}%"></i></div><b>${c.stats[i]}</b></div>`).join('')}</div>`;
+  const pb = document.getElementById('playBtn');
+  pb.disabled = !c.playable; pb.textContent = c.playable ? `▶ Play as ${c.name}` : '🔒 Coming soon';
+}
+
 /* ---------------- Game flow ---------------- */
 function intro() {
   stopHalftime();
@@ -175,7 +248,7 @@ function intro() {
     timerSecs = +b.dataset.t; store.set('zeusTimer', String(timerSecs));
     panel.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
   });
-  document.getElementById('go').onclick = () => { Sound.start(); ask(); };
+  document.getElementById('go').onclick = () => { Sound.start(); selectScreen(); };
 }
 
 function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
@@ -566,6 +639,11 @@ async function share(title) {
 /* ---------------- Keys & taps ---------------- */
 document.addEventListener('keydown', e => {
   if (e.target.matches('input, textarea')) return;
+  if (document.getElementById('cards')) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { pickChar(selIdx + 1); e.preventDefault(); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { pickChar(selIdx - 1); e.preventDefault(); return; }
+    if (e.key === 'Enter' && document.activeElement && !document.activeElement.classList.contains('card')) { document.getElementById('playBtn').click(); return; }
+  }
   if (document.getElementById('htframe') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { htJump(htIdx + (e.key === 'ArrowRight' ? 1 : -1)); return; }
   const key = e.key.toUpperCase();
   const k = 'ABCDE'.indexOf(key) >= 0 ? 'ABCDE'.indexOf(key) : '12345'.indexOf(key);
