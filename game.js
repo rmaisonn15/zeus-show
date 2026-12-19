@@ -123,7 +123,7 @@ function muteButton() {
 
 /* ---------------- The stage ---------------- */
 function drawStage(gray, opts = {}) {
-  const { hat = false, crown = false, burst = '', burstColor = '#ffd23f', sakuraPose = 'stand', outfit = 'famu', dogShades = false, carpet = false } = opts;
+  const { noHost = false, hat = false, crown = false, burst = '', burstColor = '#ffd23f', sakuraPose = 'stand', outfit = 'famu', dogShades = false, carpet = false } = opts;
   const bulbs = Array.from({ length: 17 }, (_, k) => `<circle class="twinkle" style="animation-delay:${(k % 4) * .25}s" cx="${70 + k * 41}" cy="34" r="8" fill="#ffe680"/>`).join('');
   const redCarpet = carpet ? `<path d="M330 520 L 360 392 H 480 L 520 520Z" fill="#b3122e"/><path d="M330 520 L 360 392 M520 520 L 480 392" stroke="#ffd23f" stroke-width="4"/>
     ${[[250, 470], [600, 470]].map(p => `<g><rect x="${p[0] - 5}" y="${p[1] - 70}" width="10" height="70" fill="url(#goldG)" stroke="${O}" stroke-width="1.6"/><circle cx="${p[0]}" cy="${p[1] - 74}" r="9" fill="url(#goldG)" stroke="${O}" stroke-width="1.6"/></g>`).join('')}
@@ -143,8 +143,8 @@ function drawStage(gray, opts = {}) {
     <path d="M0 0 H130 Q 110 200 150 420 Q 70 440 0 430Z" fill="url(#curt)"/><path d="M800 0 H670 Q 690 200 650 420 Q 730 440 800 430Z" fill="url(#curt)"/>
     <path d="M0 0 H800 V60 Q 700 90 600 60 Q 500 90 400 60 Q 300 90 200 60 Q 100 90 0 60Z" fill="url(#curt)"/>
     <rect x="40" y="18" width="720" height="34" rx="17" fill="#3b1f12" opacity=".55"/>${bulbs}
-    <g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text><text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">MOM</text></g>
-    ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}
+    ${noHost ? '' : `<g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text><text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">MOM</text></g>
+    ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}`}
     ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
     ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
     <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
@@ -163,16 +163,16 @@ function drawStage(gray, opts = {}) {
 const CHARACTERS = [
   { id: 'sakura', name: 'Sakura', tag: 'Zeus’s Mom · Today’s Contestant', playable: true,
     bio: 'FAMU proud and Miami fabulous, Sakura is the woman Zeus would take on the whole world for. Today she faces her toughest opponent yet: seventeen questions about her own son.',
-    move: 'Mom Look: one glance and the barking stops.', stats: [100, 100, 0],
+    move: 'Making up all 1,000 of his nicknames.', stats: [100, 100, 0],
     draw: (x, y, s) => sakura({ x, y, s, pose: 'wave', outfit: 'famu', shadow: false }) },
   { id: 'grandparents', name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
-    bio: 'Grandma is small but mighty, with long hair, a big smile and a ball cap that never comes off. Paw Paw is built like a linebacker, bearded like a legend, and reps the green and gold every Sunday.',
+    bio: 'Grandma is simply the best grandma in the world: beautiful smile, long hair and her signature ball cap. Paw Paw is built like a linebacker, bearded like a legend, and reps the green and gold. Day or night, you can find both of them percolating.',
     move: 'Unbiteable: Grandma is the one person Zeus never nipped.', stats: [95, 95, 5],
     draw: (x, y, s) => FAMILY.grandma({ x: x - 52 * s, y, s }) + FAMILY.pawpaw({ x: x + 58 * s, y, s }) },
-  { id: 'swizz-sanjee', name: 'Uncle Swizz & Aunt Sanjee', tag: 'Zeus’s Uncle & Aunt',
-    bio: 'The coolest couple in the family. Uncle Swizz brings the fresh streetwear, Aunt Sanjee brings the picnic, and Zeus always knows exactly who packed the snacks.',
+  { id: 'swizz-sangee', name: 'Uncle Swizz & Aunt Sangee', tag: 'Zeus’s Uncle & Aunt',
+    bio: 'Uncle Swizz is the family swag champ, and he always rides for his nephew. Aunt Sangee is the aunt who always forgets about Zeus… but it’s all love.',
     move: 'Love Nip Survivor: Uncle Swizz made the bite list and lived to tell the tale.', stats: [80, 85, 90],
-    draw: (x, y, s) => FAMILY.swizz({ x: x - 50 * s, y, s }) + FAMILY.sanjee({ x: x + 52 * s, y, s }) },
+    draw: (x, y, s) => FAMILY.swizz({ x: x - 50 * s, y, s }) + FAMILY.sangee({ x: x + 52 * s, y, s }) },
   { id: 'david', name: 'Uncle David', tag: 'Zeus’s Uncle · Keeper of the Brisket',
     bio: 'Jolly, generous and rocking a snow-white beard, Uncle David is basically Santa Claus with a smoker. His famous brisket is legendary, and he once tried to name Zeus “Dog Boy.”',
     move: 'Brisket Blessing: one plate and Zeus is his best friend for life.', stats: [100, 95, 20],
@@ -181,14 +181,10 @@ const CHARACTERS = [
     bio: 'Five years old, all curls and pink, with a bow for every occasion. She’s Zeus’s favorite cousin… and she still doesn’t know it.',
     move: 'Secret Favorite: shhh, don’t tell her.', stats: [60, 100, 5],
     draw: (x, y, s) => FAMILY.evie({ x, y, s: s * 1.35 }) },
-  { id: 'terry', name: 'Uncle Terry', tag: 'Zeus’s Favorite Uncle',
-    bio: 'Cool, calm and always sharp, from his round glasses to that sleek hair. Officially Zeus’s favorite uncle, and he didn’t even have to campaign for it.',
-    move: 'Favorite Uncle Status: unlocked forever.', stats: [85, 100, 10],
-    draw: (x, y, s) => FAMILY.terry({ x, y, s }) },
-  { id: 'halil', name: 'Uncle Halil', tag: 'Zeus’s Uncle from England',
-    bio: 'Straight from England with a love for ’80s music, Uncle Halil never met a rock tee he didn’t like. Give him a speaker and any room turns into a dance party.',
-    move: '’80s Power Ballad: plays the classics until Zeus howls along.', stats: [70, 85, 40],
-    draw: (x, y, s) => FAMILY.halil({ x, y, s }) },
+  { id: 'terry-halil', name: 'Uncle Terry & Uncle Halil', tag: 'Zeus’s Royal Uncles',
+    bio: 'Royalty, just like Zeus himself, and two of the best uncles a pup could ask for. Uncle Terry keeps it sharp with his round glasses and sleek hair, and Uncle Halil brings the British charm and the ’80s hits.',
+    move: 'Royal Court: favorite-uncle status plus an ’80s power ballad on demand.', stats: [78, 100, 25],
+    draw: (x, y, s) => FAMILY.terry({ x: x - 50 * s, y, s }) + FAMILY.halil({ x: x + 52 * s, y, s }) },
 ];
 const STAT_NAMES = ['Treat Power', 'Zeus Approval', 'Bite Risk'];
 let selIdx = 0;
@@ -237,7 +233,7 @@ function intro() {
   stopHalftime();
   i = 0; score = 0; mood = 'idle'; stopTimer();
   timerSecs = +(store.get('zeusTimer') || 0);
-  drawStage(0, { sakuraPose: 'wave', outfit: 'famu' });
+  drawStage(0, { noHost: true });
   panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>For the Love of Zeus</h1>
     <p class="lead">Welcome to the show! I’m your host, Zeus, King of the Gods, here with my little sister Zazu. Fifteen questions plus two bonus rounds. Let’s find out how well you <em>really</em> know me.</p>
     <p class="note">Heads up: with every question, you’ll see me grow. I start out young and brown, and I get a little grayer each round.</p>
