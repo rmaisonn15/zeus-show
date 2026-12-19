@@ -265,7 +265,7 @@ function intro() {
   i = 0; score = 0; streak = 0; mood = 'idle'; stopTimer();
   timerSecs = +(store.get('zeusTimer') || 0);
   drawStage(0, { noHost: true });
-  panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>For the Love of Zeus</h1>
+  panel.innerHTML = `<p class="kicker">Live from Fort Lauderdale</p><h1>For the Love of Zeus</h1>
     <p class="lead">Welcome to the show! I’m your host, Zeus, King of the Gods, here with my little sister Zazu. Fifteen questions plus two bonus rounds. Let’s find out how well you <em>really</em> know me.</p>
     <p class="note">Heads up: with every question, you’ll see me grow. I start out young and brown, and I get a little grayer each round.</p>
     <div class="timerpick" role="radiogroup" aria-label="Countdown timer"><span>Countdown timer:</span>${[[0, 'Off'], [15, '15 sec'], [20, '20 sec']].map(([v, l]) => `<button role="radio" data-t="${v}" aria-checked="${v === timerSecs}">${l}</button>`).join('')}</div>
