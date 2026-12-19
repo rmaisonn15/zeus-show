@@ -91,7 +91,17 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 /* ---------------- Sound effects (made in the browser, no audio files) ---------------- */
 const Sound = {
   ctx: null, muted: store.get('zeusMuted') === '1',
-  ac() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this.ctx = new C(); } if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
+  ac() {
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      // iPhone: play through the speaker even when the ring/silent switch is on
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }
+      this.ctx = new C();
+    }
+    // 'suspended' (autoplay rules) or 'interrupted' (iPhone call, app switch): wake it back up
+    if (this.ctx.state !== 'running' && !(typeof htPlaying !== 'undefined' && songBus && !htPlaying)) this.ctx.resume().catch(() => { });
+    return this.ctx;
+  },
   tone(f, t0, dur, type = 'triangle', vol = .25, f2 = null) {
     const c = this.ac(); if (!c || this.muted) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
@@ -669,6 +679,7 @@ document.addEventListener('keydown', e => {
   if (k >= 0 && document.querySelector(`.opt[data-k="${k}"]:not(:disabled)`) && !answered) pick(k);
   if (e.key === 'Enter' && answered && document.getElementById('next') && document.activeElement !== document.getElementById('next')) document.getElementById('next').click();
 });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Sound.ctx && Sound.ctx.state !== 'running' && !(songBus && !htPlaying)) Sound.ctx.resume().catch(() => { }); });
 stage.addEventListener('click', e => { const z = e.target.closest('.tap'); if (z) { z.classList.remove('boing'); void z.getBBox(); z.classList.add('boing'); Sound.bark(); } });
 
 // Preview shortcut: add #halftime to the link to jump straight to the halftime show
