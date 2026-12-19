@@ -19,7 +19,7 @@ function mix(a, b, t) {
 /* ---------------- ZEUS: a brown parti poodle with multicolour spots ---------------- */
 function zeus(o = {}) {
   const { x = 0, y = 0, s = 1, flip = false, hat = false, cape = false, bubbles = false, puppy = false,
-    run = false, shades = false, collar = true,
+    run = false, shades = false, collar = true, collarColor = '#d62f45',
     eyePatch = true, tap = true, cls = 'bob', shadow = true, gray = 0, spots = true, bow = '', crown = false } = o;
   // Parti coat: brown base with cream, dark-chocolate and apricot spots (pups pass one `patch` colour).
   // `gray` (0..1) turns him from young brown to distinguished silver.
@@ -59,7 +59,7 @@ function zeus(o = {}) {
     <path d="M124 -153 q 2 14 9 12 q 6 -2 2 -13z" fill="#e8687f" stroke="${O}" stroke-width="1.6"/>
     ${shades ? `<g><rect x="74" y="-194" width="34" height="20" rx="8" fill="#111"/><rect x="108" y="-188" width="12" height="4" fill="#111"/><path d="M79 -189 l10 0" stroke="#6ad" stroke-width="3" stroke-linecap="round"/></g>` : ''}`;
   const ear = cloud([[60, -176, 15], [56, -158, 16], [57, -143, 13]], earC, 2.2, O, 'class="earflop"');
-  const coll = collar ? `<path d="M36 -123 Q 56 -105 80 -129" stroke="${O}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M36 -123 Q 56 -105 80 -129" stroke="#d62f45" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="58" cy="-104" r="8.5" fill="url(#goldG)" stroke="${O}" stroke-width="1.8"/><path d="M60 -111 l-5 7 4 0 -3 7 7 -9 -4 0 3 -5z" fill="${O}"/>` : '';
+  const coll = collar ? `<path d="M36 -123 Q 56 -105 80 -129" stroke="${O}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M36 -123 Q 56 -105 80 -129" stroke="${collarColor}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="58" cy="-104" r="8.5" fill="url(#goldG)" stroke="${O}" stroke-width="1.8"/><path d="M60 -111 l-5 7 4 0 -3 7 7 -9 -4 0 3 -5z" fill="${O}"/>` : '';
   const hatSvg = hat ? `<g transform="rotate(-14 82 -226)"><polygon points="62,-226 104,-226 83,-292" fill="#7b5cff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M69 -246 L97 -246 M75 -266 L91 -266" stroke="#ffd23f" stroke-width="6"/><polygon points="83,-292 104,-226 92,-226" fill="#3a1f12" opacity=".18"/><circle cx="83" cy="-294" r="9" fill="#ff6f91" stroke="${O}" stroke-width="1.8"/></g>` : '';
   const crownSvg = crown ? `<g transform="translate(82 -230) rotate(-8)"><path d="M-22 0 L-26 -30 L-11 -16 L0 -36 L11 -16 L26 -30 L22 0Z" fill="url(#goldG)" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><rect x="-22" y="-4" width="44" height="7" rx="2" fill="url(#goldG)" stroke="${O}" stroke-width="1.6"/><circle cy="-12" r="4.5" fill="#e63946"/><circle cx="-13" cy="-8" r="3" fill="#4cc9f0"/><circle cx="13" cy="-8" r="3" fill="#06d6a0"/></g>` : '';
   const bub = bubbles ? [[66, -234, 11], [88, -244, 14], [108, -230, 9], [56, -220, 8], [120, -214, 7]].map(b => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="#eefaff" stroke="#8ecae6" stroke-width="2"/><circle cx="${b[0] - b[2] / 3}" cy="${b[1] - b[2] / 3}" r="${b[2] / 4}" fill="#fff"/>`).join('') : '';
@@ -82,12 +82,12 @@ function sakura(o = {}) {
   }[outfit];
 
   const arm = (sx, sy, mx, my, ex, ey, k = '') => {
-    const d = `M${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`;
-    return `<g class="${k}"><path d="${d}" stroke="${O}" stroke-width="16" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${OUT.sleeve}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".14" transform="translate(-2 -1)"/><circle cx="${ex}" cy="${ey}" r="6.5" fill="${OUT.cuff}" stroke="${O}" stroke-width="1.5"/><ellipse cx="${ex + (ex - mx) * .06}" cy="${ey + (ey - my) * .08}" rx="7" ry="8" fill="${skinFlat}" stroke="${O}" stroke-width="1.8"/></g>`;
+    const d = `M${sx} ${sy} L ${mx} ${my} L ${ex} ${ey}`;
+    return `<g class="${k}"><path d="${d}" stroke="${O}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${OUT.sleeve}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".14" transform="translate(-2 -1)"/><circle cx="${ex}" cy="${ey}" r="6.5" fill="${OUT.cuff}" stroke="${O}" stroke-width="1.5"/><ellipse cx="${ex + (ex - mx) * .06}" cy="${ey + (ey - my) * .08}" rx="7" ry="8" fill="${skinFlat}" stroke="${O}" stroke-width="1.8"/></g>`;
   };
   const P = {
     stand: [[-28, -206, -44, -168, -42, -128], [28, -206, 44, -168, 42, -128]],
-    wave: [[-28, -206, -44, -168, -42, -128], [28, -206, 66, -232, 60, -292, 'waveArm']],
+    wave: [[-28, -206, -44, -168, -42, -128], [28, -206, 56, -180, 64, -250, 'waveArm']],
     cheer: [[-28, -206, -66, -238, -56, -300, 'cheerL'], [28, -206, 66, -238, 56, -300, 'cheerR']],
     hip: [[-28, -206, -58, -176, -30, -146], [28, -206, 44, -168, 42, -128]],
   }[pose] || [];
@@ -249,15 +249,16 @@ function person(o = {}) {
   // ---- arms
   const ax = 28 * w * (top.type === 'hoodie' ? 1.12 : 1);
   const P = { stand: [[-ax, -206, -ax - 16, -168, -ax - 14, -128], [ax, -206, ax + 16, -168, ax + 14, -128]],
-    wave: [[-ax, -206, -ax - 16, -168, -ax - 14, -128], [ax, -206, ax + 38, -232, ax + 32, -292, 'waveArm']],
+    wave: [[-ax, -206, -ax - 16, -168, -ax - 14, -128], [ax, -206, ax + 28 * w, -178, ax + 36 * w, -248, 'waveArm']],
     hips: [[-ax, -206, -ax - 30, -176, -ax + 2, -146], [ax, -206, ax + 30, -176, ax - 2, -146]],
     hug: [[-ax, -206, -ax - 16, -168, -ax - 14, -128], [ax, -206, ax + 40, -180, ax + 56, -168]] }[pose] || [];
   const arms = P.map(([sx, sy, mx, my, ex, ey, k]) => {
-    const d = `M${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`;
-    const sleeve = shortSleeve && top.type !== 'dress' ? `<path d="M${sx} ${sy} Q ${(sx + mx) / 2} ${(sy + my) / 2 - 2} ${(sx + mx) / 2 + (mx - sx) * .1} ${(sy + my) / 2 + 6}" stroke="${O}" stroke-width="${16 * w}" fill="none" stroke-linecap="round"/><path d="M${sx} ${sy} Q ${(sx + mx) / 2} ${(sy + my) / 2 - 2} ${(sx + mx) / 2 + (mx - sx) * .1} ${(sy + my) / 2 + 6}" stroke="${top.type === 'jersey' ? tc : tc}" stroke-width="${12 * w}" fill="none" stroke-linecap="round"/>${top.type === 'jersey' ? `<path d="M${(sx + mx) / 2 - 6} ${(sy + my) / 2 + 2} l12 0" stroke="${ta}" stroke-width="3"/>` : ''}` : '';
+    const d = `M${sx} ${sy} L ${mx} ${my} L ${ex} ${ey}`;
+    const ux = sx + (mx - sx) * .62, uy = sy + (my - sy) * .62;
+    const sleeve = shortSleeve && top.type !== 'dress' ? `<path d="M${sx} ${sy} L ${ux} ${uy}" stroke="${O}" stroke-width="${17 * w}" stroke-linecap="round"/><path d="M${sx} ${sy} L ${ux} ${uy}" stroke="${tc}" stroke-width="${13 * w}" stroke-linecap="round"/>${top.type === 'jersey' ? `<path d="M${ux - 6} ${uy} l12 0" stroke="${ta}" stroke-width="3"/>` : ''}` : '';
     const armC = shortSleeve ? sk : sleeveC;
     const toolSvg = tool === 'hammer' && k === 'waveArm' ? `<g transform="translate(${ex} ${ey}) rotate(-20)"><rect x="-3" y="-4" width="6" height="40" rx="2" fill="#a0662f" stroke="${O}" stroke-width="1.6"/><path d="M-16 -14 h26 l6 4 v8 h-32z" fill="#8e939b" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-16 -14 l-6 -4 v14 l6 2z" fill="#6b7078" stroke="${O}" stroke-width="1.4"/></g>` : '';
-    return `<g class="${k || ''}">${toolSvg ? '' : ''}<path d="${d}" stroke="${O}" stroke-width="${15 * w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${armC}" stroke-width="${11 * w}" fill="none" stroke-linecap="round"/>${sleeve}<ellipse cx="${ex}" cy="${ey}" rx="7.5" ry="8.5" fill="${sk}" stroke="${O}" stroke-width="1.8"/>${toolSvg}</g>`;
+    return `<g class="${k || ''}">${toolSvg ? '' : ''}<path d="${d}" stroke="${O}" stroke-width="${15 * w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${armC}" stroke-width="${11 * w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${sleeve}<ellipse cx="${ex}" cy="${ey}" rx="7.5" ry="8.5" fill="${sk}" stroke="${O}" stroke-width="1.8"/>${toolSvg}</g>`;
   }).join('');
   // ---- hair (back layer)
   let hairBack = '', hairFront = '';
@@ -317,8 +318,8 @@ const FAMILY = {
   pawpaw: o => person({ skin: 'lightBrown', h: 1.1, w: 1.3, hair: { style: 'crop', color: '#3a3330', brow: '#8f8984' }, beard: '#b9b4ae', top: { type: 'jersey', color: '#1f4d2f', accent: '#ffb612', text: '1' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#1f4d2f' }, pose: 'hips', ...o }),
   swizz: o => person({ skin: 'lightBrown', h: 1.1, hair: { style: 'short', color: '#140c09' }, top: { type: 'hoodie', color: '#2b2b33', accent: '#ffd23f', text: 'FRESH' }, bottom: { type: 'joggers' }, shoes: { type: 'sneakers', color: '#fff', accent: '#ff6f91' }, pose: 'hug', ...o }),
   sangee: o => person({ skin: 'lightBrown', h: .97, hair: { style: 'wavy', color: '#2a1810' }, lashes: true, top: { type: 'dress', color: '#ffd166', accent: '#fff' }, bottom: { type: 'dress' }, shoes: { type: 'sandals', color: '#c98b4f' }, pose: 'wave', ...o }),
-  terry: o => person({ skin: 'brown', h: 1.05, older: true, blush: .2, hair: { style: 'sleek', color: '#2a2422', temple: '#c9c3bd', brow: '#4a4340' }, glasses: true, top: { type: 'polo', color: '#2f6f9f', accent: '#fff' }, bottom: { type: 'khakis' }, shoes: { type: 'loafers', color: '#5a3a22' }, pose: 'stand', ...o }),
-  halil: o => person({ skin: 'white', h: 1.05, older: true, blush: .25, hair: { style: 'tidy', color: '#b3aca5', brow: '#857d76' }, eyes: '#4a6a8a', top: { type: 'casualtee', color: '#33506e', accent: '#ffd23f' }, bottom: { type: 'jeans', color: '#2f3f5f' }, shoes: { type: 'sneakers', color: '#f4f4f4', accent: '#1b1b1f' }, pose: 'wave', ...o }),
+  terry: o => person({ skin: 'brown', h: 1.05, blush: .2, hair: { style: 'sleek', color: '#1e1816', temple: '#8f8984', brow: '#2e2826' }, glasses: true, top: { type: 'polo', color: '#2f6f9f', accent: '#fff' }, bottom: { type: 'khakis' }, shoes: { type: 'loafers', color: '#5a3a22' }, pose: 'stand', ...o }),
+  halil: o => person({ skin: 'white', h: 1.05, blush: .25, hair: { style: 'tidy', color: '#8a7f75', brow: '#6e645b' }, eyes: '#4a6a8a', top: { type: 'casualtee', color: '#33506e', accent: '#ffd23f' }, bottom: { type: 'jeans', color: '#2f3f5f' }, shoes: { type: 'sneakers', color: '#f4f4f4', accent: '#1b1b1f' }, pose: 'wave', ...o }),
   david: o => person({ skin: 'brown', h: 1.1, w: 1.55, tool: 'hammer', hair: { style: 'santa', color: '#f4f1ec', brow: '#e8e3dc' }, bigBeard: '#f4f1ec', glasses: true, top: { type: 'sweater', color: '#b3242f', accent: '#f4f1ec' }, bottom: { type: 'khakis', color: '#3b3b45' }, shoes: { type: 'loafers', color: '#3a2618' }, pose: 'wave', ...o }),
   evie: o => person({ kid: true, h: .62, skin: 'light', hair: { style: 'curly', color: '#3b2416' }, bow: '#ff5fa2', lashes: true, top: { type: 'dress', color: '#ff9cc8', accent: '#fff' }, bottom: { type: 'dress' }, shoes: { type: 'sneakers', color: '#ff5fa2', accent: '#fff' }, pose: 'wave', ...o }),
 };

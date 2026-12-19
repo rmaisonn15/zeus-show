@@ -147,7 +147,7 @@ function drawStage(gray, opts = {}) {
     ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}`}
     <g transform="translate(${noHost ? -95 : 0} 0)">
     ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
-    ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
+    ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: true, collarColor: '#ff5fa2', bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
     <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
     <text x="468" y="256" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="14" fill="#fff" letter-spacing="1" stroke="#21123a" stroke-width="3" paint-order="stroke">YOUR HOST</text>
     <text x="468" y="282" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#ffd23f" stroke="#21123a" stroke-width="4" paint-order="stroke">Zeus</text>
@@ -161,6 +161,7 @@ function drawStage(gray, opts = {}) {
       ${Array.from({ length: 4 }, (_, k) => `<circle class="twinkle" style="animation-delay:${(k % 3) * .3}s" cx="-243" cy="${-33 + k * 22}" r="5" fill="#ffe680"/><circle class="twinkle" style="animation-delay:${((k + 2) % 3) * .3}s" cx="243" cy="${-33 + k * 22}" r="5" fill="#ffe680"/>`).join('')}
       <text y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="22" fill="#ff9be8" letter-spacing="4">FOR THE LOVE OF</text>
       <text y="36" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="50" fill="#ffd23f" stroke="#ff4fd8" stroke-width="1.5" letter-spacing="6" class="neon">ZEUS</text>
+      ${[[-130, 20, -18], [130, 20, 18]].map(([px, py, r]) => `<g transform="translate(${px} ${py}) rotate(${r})" class="neon"><ellipse cx="0" cy="6" rx="11" ry="9" fill="#ff4fd8"/><ellipse cx="-11" cy="-8" rx="4.5" ry="5.5" fill="#ff4fd8"/><ellipse cx="-4" cy="-14" rx="4.5" ry="5.5" fill="#ff4fd8"/><ellipse cx="4" cy="-14" rx="4.5" ry="5.5" fill="#ff4fd8"/><ellipse cx="11" cy="-8" rx="4.5" ry="5.5" fill="#ff4fd8"/></g>`).join('')}
       <path d="M-120 62 v30 M120 62 v30" stroke="#2a2a2a" stroke-width="4"/>
     </g>` : ''}
     ${mood === 'happy' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
@@ -174,23 +175,23 @@ function drawStage(gray, opts = {}) {
 const CHARACTERS = [
   { id: 'sakura', name: 'Sakura', tag: 'Zeus’s Mom · Today’s Contestant', playable: true,
     bio: 'A part-time superhero, all-the-time fine, and the greatest pup mom of all time. Hailing from Miami and educated on the highest of the seven hills, Sakura is the woman Zeus would take on the whole world for. Today she faces her toughest opponent yet: seventeen questions about her own son.',
-    move: 'Making up more than 1,000 nicknames for Zeus in a day.', stats: [100, 100, 0],
+    move: 'Making up more than 1,000 nicknames for Zeus in a day. He answers to every single one, as long as a treat is involved.', stats: [100, 100, 0],
     draw: (x, y, s) => sakura({ x, y, s, pose: 'wave', outfit: 'famu', shadow: false }) },
   { id: 'grandparents', name: 'Grandma & Paw Paw', tag: 'Zeus’s Grandparents',
-    bio: 'Grandma is simply the best grandma in the world: beautiful smile, signature ball cap, the bearer of belly rubs and treats, and Zeus’s favorite playmate. And just like Will Smith, Paw Paw is a legend too: built like a linebacker, repping the green and gold, and Grandpa Deuce to Zeus’s Ace. Day or night, you can find both of them percolating.',
+    bio: 'Grandma is simply the best grandma in the world: beautiful smile, signature ball cap, the bearer of belly rubs and treats, and Zeus’s favorite playmate. And just like Will Smith, Paw Paw is a legend too: built like a linebacker, repping the green and gold, and the Ace to Zeus’s Deuce. Day or night, you can find both of them percolating.',
     move: 'Unbiteable: Grandma is the one person Zeus never nipped, and Paw Paw doesn’t get bit because he does not play that.', stats: [95, 95, 5],
     draw: (x, y, s) => FAMILY.grandma({ x: x - 52 * s, y, s }) + FAMILY.pawpaw({ x: x + 58 * s, y, s }) },
   { id: 'swizz-sangee', name: 'Uncle Swizz & Aunt Sangee', tag: 'Zeus’s Uncle & Aunt',
     bio: 'Uncle Swizz is the family swag champ, and he always rides for his nephew. Aunt Sangee is the aunt who always forgets about Zeus… but it’s all love. Together, these light brights bring the fun and joy wherever they go.',
-    move: 'Jooking and Finessing: they get away with anything.', stats: [80, 85, 90],
+    move: 'Jooking and Finessing: they get away with anything. Nobody has ever caught them, and nobody ever will.', stats: [80, 85, 90],
     draw: (x, y, s) => FAMILY.swizz({ x: x - 50 * s, y, s }) + FAMILY.sangee({ x: x + 52 * s, y, s }) },
   { id: 'david', name: 'Uncle David', tag: 'Zeus’s Uncle · Keeper of the Brisket',
     bio: 'Part Santa Claus, part Grinch, all heart (most days). Uncle David is the keeper of the brisket, the man with a tool for every job, and the one who once tried to name Zeus “Dog Boy.”',
-    move: 'Building anything.', stats: [100, 95, 20],
+    move: 'Building anything. Give him a hammer and a free afternoon, and Zeus wakes up to a brand-new doghouse with a deck.', stats: [100, 95, 20],
     draw: (x, y, s) => FAMILY.david({ x, y, s }) },
   { id: 'evie', name: 'Evie', tag: 'Zeus’s Favorite Cousin',
     bio: 'Five years old, all curls and pink, with a bow for every occasion. As the princess of the family, she was always in competition with Zeus over who was the cutest. She’s lovable, she loves to make you work, and she’s Zeus’s favorite cousin… even if she doesn’t know it.',
-    move: 'Mind control.', stats: [60, 100, 5],
+    move: 'Mind control. One look from those big eyes and the whole family is suddenly fetching her snacks.', stats: [60, 100, 5],
     draw: (x, y, s) => FAMILY.evie({ x, y, s: s * 1.35 }) },
   { id: 'terry-halil', name: 'Uncle Terry & Uncle Halil', tag: 'Zeus’s Royal Uncles',
     bio: 'Royalty, just like Zeus himself, and two of the best uncles a pup could ask for. Uncle Terry keeps it sharp with his round glasses and sleek hair, and Uncle Halil brings the British charm and the ’80s hits.',
@@ -546,7 +547,7 @@ function tribute() {
     <rect y="405" width="800" height="115" fill="#e9b98a"/><path d="M0 405 H800" stroke="${O}" stroke-width="2" opacity=".4"/>
     ${palm(40, 470, .6)}${palm(770, 480, .7, true)}
     ${sakura({ x: 140, y: 470, s: .62, pose: 'stand', outfit: 'black', shadow: true, cls: 'bob2' })}
-    ${zeus({ x: 250, y: 478, s: .34, flip: false, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: 'bob2' })}
+    ${zeus({ x: 250, y: 478, s: .34, flip: false, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: true, collarColor: '#ff5fa2', bow: '#ff6f91', cls: 'bob2' })}
     <g class="ascend">
       <g class="oldZeus">${zeus({ x: 420, y: 478, s: .62, gray: 1, cls: 'bob', tap: false })}</g>
       <g class="youngZeus">${zeus({ x: 420, y: 478, s: .62, gray: 0, cls: 'bob', tap: false })}</g>
