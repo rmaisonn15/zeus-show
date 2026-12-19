@@ -145,6 +145,7 @@ function drawStage(gray, opts = {}) {
     <rect x="40" y="18" width="720" height="34" rx="17" fill="#3b1f12" opacity=".55"/>${bulbs}
     ${noHost ? '' : `<g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text><text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">MOM</text></g>
     ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}`}
+    <g transform="translate(${noHost ? -95 : 0} 0)">
     ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
     ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: false, bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
     <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
@@ -152,6 +153,16 @@ function drawStage(gray, opts = {}) {
     <text x="468" y="282" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#ffd23f" stroke="#21123a" stroke-width="4" paint-order="stroke">Zeus</text>
     <g><path d="M512 470 v-76" stroke="#2a2a2a" stroke-width="4"/><path d="M498 470 h28" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/><path d="M512 396 L 503 380" stroke="#2a2a2a" stroke-width="3.5"/>
       <g transform="translate(500 372) rotate(-35)"><rect x="-6" y="-4" width="12" height="20" rx="4" fill="url(#goldG)" stroke="${O}" stroke-width="1.5"/><ellipse cx="0" cy="-6" rx="9" ry="9" fill="#bdbdbd" stroke="${O}" stroke-width="1.5"/><path d="M-6 -9 h12 M-7 -5 h14 M-6 -1 h12" stroke="#7a7a7a" stroke-width="1"/></g></g>
+    </g>
+    ${noHost ? `<g transform="translate(400 150)">
+      <rect x="-250" y="-62" width="500" height="124" rx="20" fill="#7a0f22" stroke="#ffd23f" stroke-width="5"/>
+      <rect x="-236" y="-48" width="472" height="96" rx="12" fill="#2a0c3e" stroke="#ffd23f" stroke-width="2" opacity=".95"/>
+      ${Array.from({ length: 22 }, (_, k) => `<circle class="twinkle" style="animation-delay:${(k % 3) * .3}s" cx="${-228 + k * 21.7}" cy="-55" r="5" fill="#ffe680"/><circle class="twinkle" style="animation-delay:${((k + 1) % 3) * .3}s" cx="${-228 + k * 21.7}" cy="55" r="5" fill="#ffe680"/>`).join('')}
+      ${Array.from({ length: 4 }, (_, k) => `<circle class="twinkle" style="animation-delay:${(k % 3) * .3}s" cx="-243" cy="${-33 + k * 22}" r="5" fill="#ffe680"/><circle class="twinkle" style="animation-delay:${((k + 2) % 3) * .3}s" cx="243" cy="${-33 + k * 22}" r="5" fill="#ffe680"/>`).join('')}
+      <text y="-12" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="22" fill="#ff9be8" letter-spacing="4">FOR THE LOVE OF</text>
+      <text y="36" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="50" fill="#ffd23f" stroke="#ff4fd8" stroke-width="1.5" letter-spacing="6" class="neon">ZEUS</text>
+      <path d="M-120 62 v30 M120 62 v30" stroke="#2a2a2a" stroke-width="4"/>
+    </g>` : ''}
     ${mood === 'happy' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
     ${burst ? `<g transform="translate(620 150) rotate(8) scale(.85)"><g class="pop"><polygon points="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, r = k % 2 ? 46 : 70; return `${(Math.cos(a) * r * 1.6).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ')}" fill="${burstColor}" stroke="${O}" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="32" fill="#fff" stroke="${O}" stroke-width="4" paint-order="stroke">${burst}</text></g></g>` : ''}
   </svg>
