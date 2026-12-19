@@ -325,7 +325,7 @@ function esc2(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<
 
 /* The family, as they appear on the character select screen */
 const FAMILY = {
-  grandma: o => person({ skin: 'brown', h: .9, blush: .25, hair: { style: 'long', color: '#1c120d' }, cap: '#ff6fa8', lashes: true, earrings: true, lipstick: '#c2477a', top: { type: 'blouse', color: '#ffd84a', accent: '#f0b400' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#e63946' }, pose: 'wave', ...o }),
+  grandma: o => person({ skin: 'brown', h: .9, blush: .25, hair: { style: 'long', color: '#1c120d' }, cap: '#ffd84a', lashes: true, earrings: true, lipstick: '#c2477a', top: { type: 'blouse', color: '#ffd84a', accent: '#f0b400' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#f0b400' }, pose: 'wave', ...o }),
   pawpaw: o => person({ skin: 'lightBrown', h: 1.1, w: 1.3, hair: { style: 'crop', color: '#3a3330', brow: '#8f8984' }, beard: '#b9b4ae', top: { type: 'jersey', color: '#1f4d2f', accent: '#ffb612', text: '1' }, bottom: { type: 'jeans' }, shoes: { type: 'sneakers', color: '#fff', accent: '#1f4d2f' }, pose: 'hips', ...o }),
   swizz: o => person({ skin: 'lightBrown', h: 1.1, beard: '#1a110c', hair: { style: 'short', color: '#140c09' }, top: { type: 'hoodie', color: '#2b2b33', accent: '#ffd23f', text: 'FRESH' }, bottom: { type: 'joggers' }, shoes: { type: 'sneakers', color: '#fff', accent: '#ff6f91' }, pose: 'hug', ...o }),
   sangee: o => person({ skin: 'lightBrown', h: .97, hair: { style: 'wavy', color: '#2a1810' }, lashes: true, top: { type: 'dress', color: '#ffd166', accent: '#fff' }, bottom: { type: 'dress' }, shoes: { type: 'sandals', color: '#c98b4f' }, pose: 'wave', ...o }),
