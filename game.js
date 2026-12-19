@@ -242,7 +242,7 @@ function pickChar(k, quiet) {
   selIdx = (k + CHARACTERS.length) % CHARACTERS.length;
   const c = CHARACTERS[selIdx];
   if (!quiet) { Sound.tick(); if (c.playable) Sound.ding(); }
-  panel.querySelectorAll('.card').forEach((b, n) => { b.classList.toggle('on', n === selIdx); b.setAttribute('aria-selected', String(n === selIdx)); });
+  panel.querySelectorAll('.card').forEach((b, n) => { b.classList.toggle('on', n === selIdx); b.setAttribute('aria-selected', String(n === selIdx)); const t = b.querySelector('.ctag.play'); if (n === selIdx && !t) b.insertAdjacentHTML('beforeend', '<span class="ctag play">PLAYER 1</span>'); else if (n !== selIdx && t) t.remove(); });
   const duo = c.id === 'grandparents' || c.id.includes('-');
   stage.innerHTML = `<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(c.name)} on the player select screen">
     <defs><linearGradient id="arc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a2e"/><stop offset="1" stop-color="#3a1466"/></linearGradient>
