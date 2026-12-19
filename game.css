@@ -270,7 +270,7 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
 #playBtn:disabled { background: #4a3a6a; color: #cfc4e6; cursor: not-allowed; box-shadow: none; }
 .sel-pop { animation: fadeIn .35s ease-out; }
 @keyframes grow { from { width: 0; } }
-@media (min-width: 1000px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } .card svg { height: 84px; } .card { font-size: .8rem; } }
+@media (min-width: 1000px) { .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } .card svg { height: 78px; } .card { font-size: .8rem; } }
 .neon { filter: drop-shadow(0 0 6px rgba(255, 79, 216, .9)) drop-shadow(0 0 14px rgba(255, 210, 63, .6)); animation: neonFlicker 4s infinite; }
 @keyframes neonFlicker { 0%, 46%, 50%, 100% { opacity: 1; } 48% { opacity: .55; } }
 
