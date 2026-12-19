@@ -286,9 +286,8 @@ const NOTE = n => { const m = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]
 // Pop / R&B production: Rhodes-style 7th chords, 808 bass, syncopated kick, claps on 2 & 4, swung hats, a "vocal" synth lead.
 const CHORDS = { C: ['C2', ['C4', 'E4', 'G4', 'B4']], Am: ['A1', ['A3', 'C4', 'E4', 'G4']], F: ['F1', ['F3', 'A3', 'C4', 'E4']], G: ['G1', ['G3', 'B3', 'D4', 'F4']] };
 
-function scheduleSong(c, bus, t0) {
-  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(bus);
-  const out = comp;
+function songOut(c, bus) { const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(bus); return comp; }
+function scheduleSong(c, bus, t0, from = 0, to = SONG.length, out = songOut(c, bus)) {
   const env = (node, t, a, peak, d) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); node.connect(g); return g; };
   const osc = (type, f, t, d, vol, a = .01, f2 = null) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + Math.min(d, .25)); env(o, t, a, vol, d).connect(out); o.start(t); o.stop(t + d + .05); return o; };
   const nb = c.createBuffer(1, c.sampleRate * .4, c.sampleRate), nd = nb.getChannelData(0); for (let k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
@@ -308,6 +307,7 @@ function scheduleSong(c, bus, t0) {
     [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + d + .05); });
   };
   SONG.forEach(([, ph, c1, c2], li) => {
+    if (li < from || li >= to) return;
     const ls = t0 + li * LINE, chorus = 'CDT'.includes(ph), intro = ph === 'X';
     [c1, c2].forEach((ch, bar) => {
       const bs = ls + bar * 4 * BEAT, [root, voicing] = CHORDS[ch];
@@ -327,15 +327,17 @@ function scheduleSong(c, bus, t0) {
     PHRASES[ph].forEach(([n, d]) => { if (n !== 'R') lead(NOTE(n), t, d * BEAT * .95, chorus); t += d * BEAT; });
     if (chorus) { let t2 = ls; PHRASES[ph].forEach(([n, d]) => { if (n !== 'R') osc('sine', NOTE(n) * 2, t2, d * BEAT * .8, .03, .02); t2 += d * BEAT; }); } // sparkle double
   });
+  if (to < SONG.length) return;
   const end = t0 + SONG.length * LINE;
   ['C4', 'E4', 'G4', 'B4', 'D5'].forEach(n => rhodes(n, end, 2.6, .06)); bass808('C2', end, 2.2); clap(end, .5); noise(end, 1.6, .18, 'highpass', 6000);
 }
 
-let htIdx = 0, htTick = null, htPlaying = true, htBase = 0, htBaseT = 0, songBus = null, songT0 = 0, fbStart = 0, fbPaused = 0, fbAt = 0;
+let songNext = 0, songOutNode = null, htIdx = 0, htTick = null, htPlaying = true, htBase = 0, htBaseT = 0, songBus = null, songT0 = 0, fbStart = 0, fbPaused = 0, fbAt = 0;
 const SLIDE = () => (SONG_LEN - 2) / HALFTIME.length;
-function songClock() {
-  if (songBus && Sound.ctx) return Sound.ctx.currentTime - songT0;
-  return ((htPlaying ? performance.now() : fbAt) - fbStart - fbPaused) / 1000;
+function songClock() { return ((htPlaying ? performance.now() : fbAt) - fbStart - fbPaused) / 1000; } // photos run on the wall clock
+function feedSong() { // schedule the music a couple of seconds ahead, one line at a time (light on phones)
+  const c = Sound.ctx; if (!songBus || !c || c.state !== 'running') return;
+  while (songNext < SONG.length && songT0 + songNext * LINE < c.currentTime + 2) { const last = songNext === SONG.length - 1; scheduleSong(c, songBus, songT0, songNext, last ? SONG.length : songNext + 1, songOutNode); songNext++; }
 }
 function stopHalftime() {
   clearInterval(htTick); htTick = null;
@@ -352,8 +354,8 @@ function halftime() {
     </div>`;
   muteButton();
   panel.innerHTML = `<p class="kicker">Halftime</p><h1>The Halftime Show</h1>
-    <p class="lead">Mom’s backstage getting changed, so let’s take a look back at some of my greatest moments. Sing along!</p>
-    <div class="karaoke" aria-live="polite"><p class="song-title">🎤 “${esc(SONG_TITLE)}”</p><p class="lyric-now" id="lyNow"></p><p class="lyric-next" id="lyNext"></p></div>
+    <p class="lead">Mom’s backstage getting changed, so let’s take a look back at some of my greatest moments.</p>
+    <p class="ht-now" id="htnow" aria-live="polite"></p>
     <div class="ht-ctrl"><button class="small" id="htprev" aria-label="Previous photo">◀</button><button class="small" id="htplay" aria-label="Pause the show">❚❚</button><button class="small" id="htnext" aria-label="Next photo">▶</button><span id="htcount"></span></div>
     <button class="big" id="next">Skip to the second half ➜</button>`;
   document.getElementById('htprev').onclick = () => htJump(htIdx - 1);
@@ -369,10 +371,10 @@ function startSong() {
   fbStart = performance.now(); fbPaused = 0;
   if (c) {
     songBus = c.createGain(); songBus.gain.value = Sound.muted ? 0 : .7; songBus.connect(c.destination);
-    songT0 = c.currentTime + .15; scheduleSong(c, songBus, songT0);
+    songOutNode = songOut(c, songBus); songT0 = c.currentTime + .15; songNext = 0; feedSong();
     if (c.state !== 'running') { // the browser hasn't allowed sound yet: lyrics and photos still run, offer a tap to start the music
       songBus.disconnect(); songBus = null;
-      const k = document.querySelector('.karaoke');
+      const k = document.querySelector('.ht-ctrl');
       if (k && !k.querySelector('.music-btn')) { const b = document.createElement('button'); b.className = 'small music-btn'; b.textContent = '🔊 Start the music'; b.onclick = () => { Sound.ac(); halftime(); }; k.appendChild(b); }
     }
   }
@@ -381,19 +383,15 @@ function startSong() {
 function htToggle() {
   htPlaying = !htPlaying;
   if (songBus && Sound.ctx) { htPlaying ? Sound.ctx.resume() : Sound.ctx.suspend(); }
-  else if (htPlaying) fbPaused += performance.now() - fbAt; else fbAt = performance.now();
+  if (htPlaying) fbPaused += performance.now() - fbAt; else fbAt = performance.now();
   const b = document.getElementById('htplay'); b.textContent = htPlaying ? '❚❚' : '▶'; b.setAttribute('aria-label', htPlaying ? 'Pause the show' : 'Play the show');
 }
 function htJump(k) { htBase = Math.max(0, Math.min(HALFTIME.length - 1, k)); htBaseT = songClock(); htShow(htBase); }
 function htUpdate() {
-  const t = songClock(); if (!document.getElementById('lyNow')) return;
+  const t = songClock(); if (!document.getElementById('htframe')) return;
+  feedSong();
   const k = Math.min(HALFTIME.length - 1, htBase + Math.floor(Math.max(0, t - htBaseT) / SLIDE()));
   if (k !== htIdx) htShow(k);
-  const li = Math.floor(t / LINE), now = SONG[li], nxt = SONG[li + 1];
-  const ln = document.getElementById('lyNow'), lx = document.getElementById('lyNext');
-  const txt = t < 0 ? '♪' : now ? now[0] : '🎉 That’s halftime! Back to the show.';
-  if (ln.textContent !== txt) { ln.textContent = txt; ln.classList.remove('pop-in'); void ln.offsetWidth; ln.classList.add('pop-in'); }
-  lx.textContent = nxt ? nxt[0] : '';
   if (t > SONG_LEN) { clearInterval(htTick); htTick = null; document.getElementById('next').textContent = 'Start the second half ➜'; }
 }
 function htShow(k) {
@@ -406,6 +404,7 @@ function htShow(k) {
   if (sb) sb.onclick = () => { if (htPlaying) htToggle(); v.muted = false; v.currentTime = 0; v.play(); sb.remove(); };
   document.getElementById('htbg').style.backgroundImage = p.src ? `url("${p.src}")` : 'none';
   document.getElementById('htcap').textContent = p.cap;
+  const hn = document.getElementById('htnow'); if (hn) hn.textContent = `🐾 ${p.cap}`;
   document.getElementById('htcount').textContent = `Photo ${htIdx + 1} of ${HALFTIME.length}`;
 }
 
