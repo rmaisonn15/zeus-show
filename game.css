@@ -273,3 +273,18 @@ body.show { overflow: auto; background: radial-gradient(circle at 50% 0, #5b2a86
 @media (min-width: 1000px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } .card svg { height: 84px; } .card { font-size: .8rem; } }
 .neon { filter: drop-shadow(0 0 6px rgba(255, 79, 216, .9)) drop-shadow(0 0 14px rgba(255, 210, 63, .6)); animation: neonFlicker 4s infinite; }
 @keyframes neonFlicker { 0%, 46%, 50%, 100% { opacity: 1; } 48% { opacity: .55; } }
+
+/* Pup emotes */
+.emote { transform-box: fill-box; transform-origin: 50% 100%; animation: emoteIn .4s cubic-bezier(.3, 1.6, .5, 1) both, emoteBob 2s ease-in-out .4s infinite; }
+@keyframes emoteIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes emoteBob { 50% { transform: translateY(-4px); } }
+.tilt { transform-box: fill-box; transform-origin: 70% 100%; animation: tilt 2.4s ease-in-out infinite; }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 30%, 60% { transform: rotate(-5deg) translateY(-2px); } }
+.zoomies { transform-box: fill-box; transform-origin: 50% 100%; animation: zoomies .9s ease-in-out infinite; }
+@keyframes zoomies { 0% { transform: translateX(-14px) rotate(-4deg); } 25% { transform: translateY(-18px) rotate(0); } 50% { transform: translateX(14px) rotate(4deg); } 75% { transform: translateY(-18px) rotate(0); } 100% { transform: translateX(-14px) rotate(-4deg); } }
+.shiver { animation: shiver .12s linear infinite; }
+@keyframes shiver { 50% { transform: translateX(2px); } }
+.hop { transform-box: fill-box; transform-origin: 50% 100%; animation: hop .5s ease-in-out infinite alternate; }
+@keyframes hop { from { transform: translateY(0) scaleY(.94); } to { transform: translateY(-22px) scaleY(1.04); } }
+.giggle { transform-box: fill-box; transform-origin: 50% 100%; animation: giggle .25s ease-in-out infinite alternate; }
+@keyframes giggle { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-3px); } }

@@ -81,7 +81,7 @@ const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_A
 const stage = document.getElementById('stage');
 const panel = document.getElementById('panel');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let nb0 = '', i = 0, score = 0, answered = false, mood = 'idle', timerSecs = 0, timerId = null;
+let nb0 = '', streak = 0, lastStage = null, i = 0, score = 0, answered = false, mood = 'idle', timerSecs = 0, timerId = null;
 
 const outfitFor = n => n < 4 ? 'famu' : n < 8 ? 'corporate' : 'black';
 const shadesFor = n => !!(QUESTIONS[n] && QUESTIONS[n].shades);
@@ -122,7 +122,19 @@ function muteButton() {
 }
 
 /* ---------------- The stage ---------------- */
+// Pup emotes: how Zeus and Zazu react during the show
+const EMOTES = {
+  idle:    { zeus: 'bob',     zazu: 'bob2',    zeusE: '',   zazuE: '' },
+  think:   { zeus: 'tilt',    zazu: 'bob2',    zeusE: '❓', zazuE: '👀' },
+  happy:   { zeus: 'dance',   zazu: 'dance2',  zeusE: '❤️', zazuE: '✨' },
+  streak:  { zeus: 'zoomies', zazu: 'hop',     zeusE: '🔥', zazuE: '🎉' },
+  sad:     { zeus: 'droop',   zazu: 'giggle',  zeusE: '😒', zazuE: '😂' },
+  nervous: { zeus: 'shiver',  zazu: 'bob2',    zeusE: '💦', zazuE: '😬' },
+};
+const bubble = (x, y, e, flip) => e ? `<g transform="translate(${x} ${y})"><g class="emote"><path d="M-26 -22 H26 Q36 -22 36 -12 V10 Q36 20 26 20 H${flip ? -4 : 10} L${flip ? -14 : 0} 32 L${flip ? -12 : 2} 20 H-26 Q-36 20 -36 10 V-12 Q-36 -22 -26 -22Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/><text y="10" text-anchor="middle" font-size="26" font-family="Fredoka, sans-serif" font-weight="700" fill="#7b5cff">${e}</text></g></g>` : '';
 function drawStage(gray, opts = {}) {
+  lastStage = [gray, opts];
+  const em = EMOTES[mood] || EMOTES.idle;
   const { noHost = false, hat = false, crown = false, burst = '', burstColor = '#ffd23f', sakuraPose = 'stand', outfit = 'famu', dogShades = false, carpet = false } = opts;
   const bulbs = Array.from({ length: 17 }, (_, k) => `<circle class="twinkle" style="animation-delay:${(k % 4) * .25}s" cx="${70 + k * 41}" cy="34" r="8" fill="#ffe680"/>`).join('');
   const redCarpet = carpet ? `<path d="M330 520 L 360 392 H 480 L 520 520Z" fill="#b3122e"/><path d="M330 520 L 360 392 M520 520 L 480 392" stroke="#ffd23f" stroke-width="4"/>
@@ -146,8 +158,8 @@ function drawStage(gray, opts = {}) {
     ${noHost ? '' : `<g transform="translate(150 470)"><path d="M-70 0 L-58 -120 H58 L70 0Z" fill="#7b5cff" stroke="${O}" stroke-width="2.2"/><rect x="-66" y="-132" width="132" height="18" rx="6" fill="#ffd23f" stroke="${O}" stroke-width="2"/><text y="-72" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="15" fill="#ffd23f" letter-spacing="1">CONTESTANT</text><text y="-38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">MOM</text></g>
     ${sakura({ x: 150, y: 380, s: .7, pose: sakuraPose, outfit, shades: outfit === 'black', shadow: false })}`}
     <g transform="translate(${noHost ? -95 : 0} 0)">
-    ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: mood === 'happy' ? 'dance' : mood === 'sad' ? 'droop' : 'bob' })}
-    ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: true, collarColor: '#ff5fa2', bow: '#ff6f91', cls: mood === 'happy' ? 'dance2' : 'bob2' })}
+    ${zeus({ x: 415, y: 470, s: .66, gray, hat, crown, shades: dogShades, cls: em.zeus })}
+    ${zeus({ x: 610, y: 470, s: .36, flip: true, shades: dogShades, coat: '#cf7d3c', shade: '#b0612b', patch: '#b8652c', spots: false, eyePatch: false, collar: true, collarColor: '#ff5fa2', bow: '#ff6f91', cls: em.zazu })}
     <text x="618" y="360" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#ffd23f">Zazu</text>
     <text x="468" y="256" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="14" fill="#fff" letter-spacing="1" stroke="#21123a" stroke-width="3" paint-order="stroke">YOUR HOST</text>
     <text x="468" y="282" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#ffd23f" stroke="#21123a" stroke-width="4" paint-order="stroke">Zeus</text>
@@ -164,7 +176,8 @@ function drawStage(gray, opts = {}) {
       ${[[-130, 20, -18], [130, 20, 18]].map(([px, py, r]) => `<g transform="translate(${px} ${py}) rotate(${r})" class="neon"><ellipse cx="0" cy="6" rx="11" ry="9" fill="#ff4fd8"/><ellipse cx="-11" cy="-8" rx="4.5" ry="5.5" fill="#ff4fd8"/><ellipse cx="-4" cy="-14" rx="4.5" ry="5.5" fill="#ff4fd8"/><ellipse cx="4" cy="-14" rx="4.5" ry="5.5" fill="#ff4fd8"/><ellipse cx="11" cy="-8" rx="4.5" ry="5.5" fill="#ff4fd8"/></g>`).join('')}
       <path d="M-120 62 v30 M120 62 v30" stroke="#2a2a2a" stroke-width="4"/>
     </g>` : ''}
-    ${mood === 'happy' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
+    ${noHost ? '' : bubble(368, 304, em.zeusE) + bubble(668, 392, em.zazuE, true)}
+    ${mood === 'happy' || mood === 'streak' ? confetti(26, 5, [80, 60, 640, 300]) + heart(560, 230, 1.4, 0) + heart(610, 200, 1, .8) : ''}
     ${burst ? `<g transform="translate(620 150) rotate(8) scale(.85)"><g class="pop"><polygon points="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, r = k % 2 ? 46 : 70; return `${(Math.cos(a) * r * 1.6).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; }).join(' ')}" fill="${burstColor}" stroke="${O}" stroke-width="3"/><text y="11" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="32" fill="#fff" stroke="${O}" stroke-width="4" paint-order="stroke">${burst}</text></g></g>` : ''}
   </svg>
   <div class="meter" aria-label="Silver Fox Meter"><span>Silver Fox Meter</span><div class="bar"><i style="width:${Math.round(gray * 100)}%"></i></div></div>`;
@@ -243,7 +256,7 @@ function pickChar(k, quiet) {
 /* ---------------- Game flow ---------------- */
 function intro() {
   stopHalftime();
-  i = 0; score = 0; mood = 'idle'; stopTimer();
+  i = 0; score = 0; streak = 0; mood = 'idle'; stopTimer();
   timerSecs = +(store.get('zeusTimer') || 0);
   drawStage(0, { noHost: true });
   panel.innerHTML = `<p class="kicker">Live from Miami</p><h1>For the Love of Zeus</h1>
@@ -269,13 +282,14 @@ function startTimer() {
     bar.style.width = (left / (timerSecs * 1000) * 100) + '%'; lab.textContent = sec + 's';
     bar.parentElement.classList.toggle('low', sec <= 5);
     if (sec !== lastSec && sec <= 5 && sec > 0) Sound.tick();
+    if (sec <= 5 && sec > 0 && mood === 'think' && lastStage) { mood = 'nervous'; drawStage(...lastStage); }
     lastSec = sec;
     if (left <= 0) { stopTimer(); pick(-1); }
   }, 100);
 }
 
 function ask() {
-  answered = false; mood = 'idle';
+  answered = false; mood = 'think';
   const Q = QUESTIONS[i];
   drawStage(grayFor(i), { outfit: outfitFor(i), dogShades: shadesFor(i), sakuraPose: i >= 4 && i < 8 ? 'hip' : 'stand' });
   panel.innerHTML = `<div class="top"><span class="qnum">${Q.bonus ? `Bonus round ${i - MAIN + 1} of ${BONUS}` : `Question ${i + 1} of ${MAIN}`}</span><span class="score">Score: <b>${score}</b></span></div>
@@ -291,8 +305,9 @@ function ask() {
 function pick(k) {
   if (answered) return; answered = true; stopTimer();
   const Q = QUESTIONS[i], right = k === Q.c, timedOut = k === -1;
+  streak = right ? streak + 1 : 0;
   if (right) { score++; Sound.ding(); setTimeout(() => Sound.bark(), 450); } else Sound.buzz();
-  mood = right ? 'happy' : 'sad';
+  mood = right ? (streak >= 3 ? 'streak' : 'happy') : 'sad';
   panel.querySelectorAll('.opt').forEach(b => {
     const n = +b.dataset.k; b.disabled = true;
     if (n === Q.c) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); else b.classList.add('dim');
