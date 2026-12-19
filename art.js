@@ -132,6 +132,12 @@ function sakura(o = {}) {
   // ---- hair: sleek pulled-back top, high curly updo, spiral curls framing the face
   const bun = `<g class="hairSway">${cloud([[0, -348, 30], [-24, -340, 20], [24, -340, 20], [-14, -366, 20], [14, -368, 20], [0, -380, 17], [-30, -356, 14], [30, -358, 14]], hair, 1.8, hairLine)}
     ${[[-18, -366, 7], [8, -378, 6], [22, -350, 7], [-28, -346, 6], [4, -352, 6], [-6, -334, 5], [16, -334, 5]].map(c => `<path d="M${c[0] - c[2]} ${c[1]} a ${c[2]} ${c[2]} 0 1 1 ${c[2] * 1.4} ${c[2] * .9}" stroke="#7a5038" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/>`).join('')}</g>`;
+  // gown look: hair down, long voluminous curls past the shoulders
+  const down = outfit === 'black';
+  const backPts = [[0, -314, 32], [-28, -306, 22], [28, -306, 22]];
+  for (let k = 0; k < 9; k++) { const yy = -300 + k * 17, sp = 40 + Math.min(k, 5) * 2 - Math.max(0, k - 6) * 5, r = 15 - Math.max(0, k - 5) * 1.4; backPts.push([-sp, yy, r], [sp, yy, r], [-sp + 14, yy + 6, r * .8], [sp - 14, yy + 6, r * .8]); }
+  const hairDown = `<g class="hairSway">${cloud(backPts, hair, 1.8, hairLine)}
+    ${backPts.filter((p, k) => k > 2 && k % 3 === 0).map(c => `<path d="M${c[0] - 6} ${c[1]} a 6 6 0 1 1 8.4 5.4" stroke="#7a5038" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>`).join('')}</g>`;
   const tendril = (d, w = 3.4) => `<path d="${d}" stroke="${curl}" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#7a5038" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6" transform="translate(-.8 -.6)"/>`;
   const curls = `<g class="hairSway">
     ${tendril('M-33 -292 C -44 -280 -34 -268 -43 -256 C -52 -244 -38 -234 -47 -222 C -55 -211 -44 -200 -50 -190 C -55 -182 -48 -176 -44 -181')}
@@ -140,6 +146,10 @@ function sakura(o = {}) {
     ${tendril('M30 -284 C 38 -272 30 -262 36 -250 C 42 -240 32 -230 38 -220 C 42 -212 36 -206 33 -210', 2.6)}
     ${tendril('M-4 -318 C -22 -314 -24 -300 -30 -290 C -36 -280 -30 -270 -36 -262 C -40 -256 -34 -252 -32 -256', 3.6)}</g>`;
 
+  const curlsDown = `<g class="hairSway">
+    ${tendril('M-34 -296 C -48 -280 -36 -266 -46 -250 C -56 -236 -42 -224 -50 -208 C -58 -194 -46 -182 -52 -168 C -56 -158 -48 -152 -44 -158', 4.2)}
+    ${tendril('M-31 -286 C -40 -272 -32 -260 -38 -246 C -44 -234 -34 -224 -40 -212 C -44 -204 -38 -198 -35 -202', 3)}
+    ${tendril('M-6 -320 C -26 -314 -28 -298 -34 -288 C -40 -278 -34 -268 -40 -260', 3.8)}</g>`;
   const head = `<path d="M-9 -240 L-10 -212 L10 -212 L9 -240Z" fill="${skinFlat}" stroke="${O}" stroke-width="2"/><path d="M-9 -234 Q 0 -228 9 -234 L9 -226 Q 0 -222 -9 -226Z" fill="${shadeSkin}" opacity=".4"/>
     <path d="M-35 -282 Q -36 -244 -14 -232 Q 0 -225 14 -232 Q 36 -244 35 -282 Q 34 -316 0 -316 Q -34 -316 -35 -282Z" fill="${skin}" stroke="${O}" stroke-width="2.2"/>
     <path d="M24 -300 Q 36 -280 30 -250 Q 22 -236 12 -232 Q 30 -250 24 -300Z" fill="${shadeSkin}" opacity=".14"/>
@@ -165,7 +175,7 @@ function sakura(o = {}) {
     <path d="M-15 -244.5 q -2 -.5 -3 -2.5 M15 -244.5 q 2 -.5 3 -2.5" stroke="${shadeSkin}" stroke-width="1" fill="none" opacity=".6" stroke-linecap="round"/>
     ${shades ? `<g><path d="M-31 -280 h26 q 2 0 2 3 l-2 9 q -2 7 -11 7 q -10 0 -14 -8 l-2 -8 q -1 -3 1 -3z M31 -280 h-26 q -2 0 -2 3 l2 9 q 2 7 11 7 q 10 0 14 -8 l2 -8 q 1 -3 -1 -3z" fill="#0d0d0d" stroke="#000" stroke-width="1.2"/><path d="M-5 -278 Q 0 -281 5 -278" stroke="#0d0d0d" stroke-width="2.4" fill="none"/><path d="M-26 -277 l6 8 M24 -277 l-6 8" stroke="#fff" stroke-width="2" opacity=".35" stroke-linecap="round"/></g>` : ''}`;
   const sh = shadow ? `<ellipse cx="0" cy="-3" rx="70" ry="10" fill="#2a160c" opacity=".22" filter="url(#soft)"/>` : '';
-  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${sh}<g class="sakura"><g class="${cls}">${bun}${clothes}${arms}${head}${outfit === 'famu' ? '' : necklace}${curls}</g></g></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${sh}<g class="sakura"><g class="${cls}">${down ? hairDown : bun}${clothes}${arms}${head}${outfit === 'famu' ? '' : necklace}${down ? curlsDown : curls}</g></g></g>`;
 }
 
 /* ---------------- FAMILY: a general cartoon person for the character select screen ----------------
